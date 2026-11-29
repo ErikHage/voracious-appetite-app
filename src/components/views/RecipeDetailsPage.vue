@@ -5,32 +5,28 @@
     <div v-if="selectedRecipe">
       <fr-page-title :title="selectedRecipe.recipeName"/>
       <h3 v-if="!!keywords" class="mb-6 px-4 px-sm-0">{{ keywords }}</h3>
-      <fr-card flush>
-        <div class="pa-1 fill-height">
-          <fr-row>
-            <fr-col cols="12" md="4" class="h-100 d-flex flex-column">
-              <TimeAndYield
-                  class="ma-1"
-                  :prep="selectedRecipe.prep"
-                  :cook="selectedRecipe.cook"
-                  :yield="selectedRecipe.yield"
-              />
-              <NutritionInfo
-                  class="ma-1 mt-auto"
-                  :nutrition="selectedRecipe.nutrition"/>
-            </fr-col>
-            <fr-col cols="12" md="8" class="d-flex flex-column">
-              <IngredientsList
-                  class="ma-1 fill-height"
-                  :ingredients="selectedRecipe.ingredients"/>
-            </fr-col>
-            <fr-col cols="12">
-              <PreparationStepsList
-                  :steps="selectedRecipe.steps"/>
-            </fr-col>
-          </fr-row>
-        </div>
-      </fr-card>
+      <fr-row>
+        <fr-col cols="12" md="4" class="h-100 d-flex flex-column">
+          <TimeAndYield
+              class="ma-1"
+              :prep="selectedRecipe.prep"
+              :cook="selectedRecipe.cook"
+              :yield="selectedRecipe.yield"
+          />
+          <NutritionInfo
+              class="ma-1 mt-auto"
+              :nutrition="selectedRecipe.nutrition"/>
+        </fr-col>
+        <fr-col cols="12" md="8" class="d-flex flex-column">
+          <IngredientsList
+              class="ma-1 fill-height"
+              :ingredients="selectedRecipe.ingredients"/>
+        </fr-col>
+        <fr-col cols="12">
+          <PreparationStepsList
+              :steps="selectedRecipe.steps"/>
+        </fr-col>
+      </fr-row>
     </div>
     <!-- Stays until a load succeeds -->
     <fr-alert v-else-if="selectedRecipeError" type="error" class="mx-auto" max-width="600">
@@ -50,7 +46,6 @@
 import {mapActions, mapState} from "pinia";
 import {
   FrAlert,
-  FrCard,
   FrCol,
   FrPage,
   FrPageTitle,
@@ -68,7 +63,6 @@ export default {
 
   components: {
     FrAlert,
-    FrCard,
     FrCol,
     FrPage,
     FrPageTitle,
