@@ -29,6 +29,17 @@ test.describe('Recipe details page', () => {
         await recipesPage.checkIsShown();
     });
 
+    test('scales a recipe', async ({ recipesPage, recipeDetailsPage }) => {
+        await recipesPage.open();
+        await recipesPage.chooseRecipe('recipe: chosen');
+        await recipesPage.openRecipe('recipe: chosen');
+
+        await recipeDetailsPage.scale('recipe: chosen', 'by: 3');
+
+        await recipeDetailsPage.checkScaled('recipe: chosen', 'by: 3');
+        await recipeDetailsPage.ingredients.checkListsIngredients();
+    });
+
     test('shows the same recipe after a reload', async ({ recipesPage, recipeDetailsPage }) => {
         await recipesPage.open();
         await recipesPage.chooseRecipe('recipe: chosen');

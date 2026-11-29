@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 
 import { expectText, expectThat, expectTitle, expectUrl, expectVisible } from './assertions';
+import { cardTitled } from './cards';
 import { openOn, urlOf } from './screens';
 import { recipesServiceUrl } from '../setup/config';
 
@@ -24,6 +25,24 @@ export function createRecipeDetailsPageDriver(page) {
     const notFound = main.getByRole('alert').filter({ hasText: 'Recipe not found' });
     // `recipes/<id>`, where the id is whatever the service gave the recipe
     const detailsUrl = new RegExp(`^${escapeForRegExp(urlOf('recipes/'))}[^/]+$`);
+    // Vuetify gives a select two comboboxes: the field, which takes the
+    // click, and the input inside it, which alone carries the label
+    const scaleSelect = main.getByRole('combobox')
+        .filter({ has: page.getByRole('combobox', { name: 'Scale', exact: true }) });
+    const scaleButton = main.getByRole('button', { name: 'Scale', exact: true });
+    const yieldCell = cardTitled(page, 'Time and Yield').getByRole('row')
+        .filter({ hasText: /^\s*Yield/ }).locator('td');
+
+    // The yield as `{ value, kind }`, read once the card shows it
+    async function shownYield(what) {
+        await expectVisible(yieldCell, what);
+        const text = (await yieldCell.textContent()).trim();
+        const [, value, kind] = text.match(/^(\S+) (.+)$/) ?? [];
+
+        expectThat(Number.isFinite(Number(value)), 'a numeric yield, to compare with the scaled one', `"${text}"`, what);
+
+        return { value: Number(value), kind };
+    }
 
     return {
         async shows(recipe) {
@@ -79,6 +98,46 @@ export function createRecipeDetailsPageDriver(page) {
 
         async reload() {
             await page.reload();
+        },
+
+        /**
+         * Scales the shown recipe `by` 1, 2 or 3 with the page's own
+         * controls, and returns once the service answered. Returns the yield
+         * shown before, as `{ value, kind }`, for `showsScaled` to compare
+         * against.
+         */
+        async scaleBy(recipe, by) {
+            const what = `scaling recipe "${recipe.name}" by ${by}`;
+
+            await expectText(heading, recipe.name, what);
+            const before = await shownYield(what);
+            const id = new URL(page.url()).pathname.split('/').pop();
+            // The service's URL exactly, with the scale the app must send
+            const scaledUrl = `${recipesServiceUrl}/recipes/${id}?scale=${by}`;
+            const answered = page.waitForResponse(scaledUrl, { timeout: 10_000 }).catch(() => null);
+
+            await scaleSelect.click();
+            await page.getByRole('option', { name: String(by), exact: true }).click();
+            await scaleButton.click();
+
+            const response = await answered;
+            expectThat(response !== null, `the app to call ${scaledUrl}`, 'no such call in 10 seconds', what);
+            expectThat(response.status() === 200, 'recipes-service to answer 200', `it answered ${response.status()}`, what);
+
+            return before;
+        },
+
+        /**
+         * The yield shown is `before` multiplied `by` the scale, in the same
+         * unit. recipes-service multiplies the yield and never converts it,
+         * and rounds to 2 decimal places.
+         */
+        async showsScaled(recipe, by, before) {
+            const what = `showing recipe "${recipe.name}" scaled by ${by}`;
+            const value = Math.round(before.value * by * 100) / 100;
+
+            await expectText(heading, recipe.name, what);
+            await expectText(yieldCell, `${value} ${before.kind}`, what);
         },
     };
 }

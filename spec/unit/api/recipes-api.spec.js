@@ -43,6 +43,14 @@ describe('recipes-api', () => {
             expect(result).toEqual(recipe);
         });
 
+        it('asks for the recipe at a scale when one is given', async () => {
+            axios.get.mockResolvedValue({ data: {} });
+
+            await recipesApi.getRecipeById('42', 3);
+
+            expect(axios.get).toHaveBeenCalledWith(`${baseUrl}/recipes/42`, { params: { scale: 3 } });
+        });
+
         it('throws an ApiError carrying the response status', async () => {
             axios.get.mockRejectedValue(
                 new AxiosError('Not Found', 'ERR_BAD_REQUEST', {}, {}, { status: 404, data: null }));

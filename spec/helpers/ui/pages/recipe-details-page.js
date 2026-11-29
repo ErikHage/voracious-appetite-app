@@ -1,6 +1,6 @@
 import { parseDslArgs } from '@feral-auth/ts-simple-dsl';
 
-import { alias } from '../params';
+import { alias, scaleFactor } from '../params';
 import { createCommandPalette } from '../components/command-palette';
 import { createBreadcrumbs } from '../components/breadcrumbs';
 import { createNav } from '../components/nav';
@@ -53,6 +53,25 @@ export function createRecipeDetailsPage(world, driver) {
             parseDslArgs(args, {});
 
             await driver.reportsRecipeNotFound();
+        },
+
+        /**
+         * `recipe`, `by` (1, 2 or 3): scales the shown recipe with the
+         * page's "Scale" select and button.
+         */
+        async scale(...args) {
+            const params = parseDslArgs(args, { recipe: alias(), by: scaleFactor() });
+
+            world.noteUnscaledYield(params.recipe,
+                await driver.scaleBy(world.recipeNamed(params.recipe), Number(params.by)));
+        },
+
+        /** `recipe`, `by` (1, 2 or 3): the page shows the recipe at that scale. */
+        async checkScaled(...args) {
+            const params = parseDslArgs(args, { recipe: alias(), by: scaleFactor() });
+
+            await driver.showsScaled(world.recipeNamed(params.recipe), Number(params.by),
+                world.unscaledYieldOf(params.recipe));
         },
 
         /** Reloads the page in the browser. No parameters. */

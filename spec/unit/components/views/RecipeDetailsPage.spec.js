@@ -88,4 +88,80 @@ describe('RecipeDetailsPage', () => {
 
         expect(wrapper.find('h3').exists()).toBe(false);
     });
+
+    describe('scaling', () => {
+        const scaleSelect = wrapper => wrapper.findComponent({ name: 'VSelect' });
+        const scaleButton = wrapper => wrapper.findAll('button').find(button => button.text() === 'Scale');
+        const choose = async (wrapper, scale) => {
+            scaleSelect(wrapper).vm.$emit('update:modelValue', scale);
+            await flushPromises();
+        };
+
+        it('shows no scale controls until the recipe is loaded', async () => {
+            const { wrapper } = await mountPage(null);
+
+            expect(scaleSelect(wrapper).exists()).toBe(false);
+            expect(scaleButton(wrapper)).toBeUndefined();
+        });
+
+        it('offers the scales 1, 2 and 3, starting at 1', async () => {
+            const { wrapper } = await mountPage(recipe);
+
+            expect(scaleSelect(wrapper).props('items')).toEqual([1, 2, 3]);
+            expect(scaleSelect(wrapper).props('modelValue')).toBe(1);
+            expect(scaleSelect(wrapper).props('label')).toBe('Scale');
+        });
+
+        it('loads the recipe again at the chosen scale', async () => {
+            const { wrapper, store } = await mountPage(recipe);
+            store.scaleSelectedRecipe.mockImplementation(async (id, scale) => {
+                store.selectedRecipeScale = scale;
+            });
+
+            await choose(wrapper, 3);
+            await scaleButton(wrapper).trigger('click');
+            await flushPromises();
+
+            expect(store.scaleSelectedRecipe).toHaveBeenCalledWith('42', 3);
+            expect(scaleSelect(wrapper).props('modelValue')).toBe(3);
+        });
+
+        it('sets the select back to the scale shown when the load fails', async () => {
+            const { wrapper, store } = await mountPage(recipe, { selectedRecipeScale: 2 });
+            store.scaleSelectedRecipe.mockImplementation(async () => {
+                store.selectedRecipeScaleError = 'failed';
+            });
+
+            await choose(wrapper, 3);
+            await scaleButton(wrapper).trigger('click');
+            await flushPromises();
+
+            expect(scaleSelect(wrapper).props('modelValue')).toBe(2);
+            expect(wrapper.find('.v-alert').text()).toContain('Unable to scale this recipe');
+            // The recipe stays shown
+            expect(wrapper.find('h1').text()).toBe('Beef Stew');
+        });
+
+        it('shows the button as loading while a scaled load runs', async () => {
+            const { wrapper } = await mountPage(recipe, { scalingStatus: 'loading' });
+
+            expect(scaleButton(wrapper).classes()).toContain('v-btn--loading');
+        });
+
+        it('shows no scale error while none is set', async () => {
+            const { wrapper } = await mountPage(recipe);
+
+            expect(wrapper.find('.v-alert').exists()).toBe(false);
+        });
+
+        it('opens the next recipe at 1x', async () => {
+            const { wrapper, router } = await mountPage(recipe);
+            await choose(wrapper, 2);
+
+            await router.push('/recipes/43');
+            await flushPromises();
+
+            expect(scaleSelect(wrapper).props('modelValue')).toBe(1);
+        });
+    });
 });

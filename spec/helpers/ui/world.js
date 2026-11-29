@@ -12,6 +12,7 @@ import { createDrivers } from './drivers/drivers';
  */
 export function createWorld(page) {
     const recipesByAlias = new Map();
+    const unscaledYieldsByAlias = new Map();
 
     return {
         /** So a page object can be handed the driver it drives. */
@@ -34,9 +35,25 @@ export function createWorld(page) {
             return recipe;
         },
 
+        /** The yield a recipe showed before it was scaled, as `{ value, kind }`. */
+        noteUnscaledYield(alias, yieldShown) {
+            unscaledYieldsByAlias.set(alias, yieldShown);
+        },
+
+        unscaledYieldOf(alias) {
+            const yieldShown = unscaledYieldsByAlias.get(alias);
+
+            if (yieldShown === undefined) {
+                throw new Error(`recipe "${alias}" was not scaled in this test -- scale it first with recipeDetailsPage.scale('recipe: ${alias}', 'by: ...')`);
+            }
+
+            return yieldShown;
+        },
+
         /** Forgets every name. Nothing to tear down: the suite only reads. */
         async cleanup() {
             recipesByAlias.clear();
+            unscaledYieldsByAlias.clear();
         },
     };
 }

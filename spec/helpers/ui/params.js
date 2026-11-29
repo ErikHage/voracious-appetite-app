@@ -13,3 +13,6 @@ export const outcome = (...values) => required().allowedValues(...values);
 
 /** The screen a page is opened on, `desktop | phone`. Defaults to desktop. */
 export const screen = () => optional().allowedValues('desktop', 'phone').withDefault('desktop');
+
+/** A scale the recipe page offers, `1 | 2 | 3`. A typo fails at parse time. */
+export const scaleFactor = () => required().allowedValues('1', '2', '3');

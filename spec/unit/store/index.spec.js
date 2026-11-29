@@ -31,6 +31,9 @@ describe('useCommonStore', () => {
             recipes: [],
             selectedRecipe: null,
             selectedRecipeError: null,
+            selectedRecipeScale: 1,
+            selectedRecipeScaleError: null,
+            scalingStatus: 'idle',
             recipesLoadError: null,
         });
     });
@@ -130,6 +133,88 @@ describe('useCommonStore', () => {
             await store.loadSelectedRecipe('42');
 
             expect(store.recipesLoadError).toBeNull();
+        });
+
+        it('opens the recipe at 1x, with no scale error', async () => {
+            store.selectedRecipeScale = 3;
+            store.selectedRecipeScaleError = 'failed';
+            recipesApi.getRecipeById.mockResolvedValue({ recipeId: '42' });
+
+            await store.loadSelectedRecipe('42');
+
+            expect(store.selectedRecipeScale).toBe(1);
+            expect(store.selectedRecipeScaleError).toBeNull();
+        });
+    });
+
+    describe('scaleSelectedRecipe', () => {
+        const recipe = { recipeId: '42', recipeName: 'Stew' };
+
+        beforeEach(() => {
+            store.selectedRecipe = recipe;
+        });
+
+        it('keeps the recipe shown while the scaled one loads', () => {
+            recipesApi.getRecipeById.mockReturnValue(new Promise(() => {}));
+
+            store.scaleSelectedRecipe('42', 2);
+
+            expect(store.selectedRecipe).toEqual(recipe);
+            expect(store.scalingStatus).toBe('loading');
+            expect(store.status).toBe('idle');
+        });
+
+        it('shows the scaled recipe, and the scale it is shown at', async () => {
+            const scaled = { ...recipe, yield: { value: 12, kind: 'servings' } };
+            store.selectedRecipeScaleError = 'failed';
+            recipesApi.getRecipeById.mockResolvedValue(scaled);
+
+            await store.scaleSelectedRecipe('42', 2);
+
+            expect(recipesApi.getRecipeById).toHaveBeenCalledWith('42', 2);
+            expect(store.selectedRecipe).toEqual(scaled);
+            expect(store.selectedRecipeScale).toBe(2);
+            expect(store.selectedRecipeScaleError).toBeNull();
+            expect(store.scalingStatus).toBe('idle');
+        });
+
+        it('keeps the recipe and its scale, and logs, when the load fails', async () => {
+            const err = new Error('boom');
+            recipesApi.getRecipeById.mockRejectedValue(err);
+
+            await store.scaleSelectedRecipe('42', 2);
+
+            expect(store.selectedRecipe).toEqual(recipe);
+            expect(store.selectedRecipeScale).toBe(1);
+            expect(store.selectedRecipeScaleError).toBe('failed');
+            expect(store.selectedRecipeError).toBeNull();
+            expect(store.scalingStatus).toBe('idle');
+            expect(console.error).toHaveBeenCalledWith(err);
+        });
+
+        it('ignores the answer when another recipe was opened meanwhile', async () => {
+            let answer;
+            recipesApi.getRecipeById.mockReturnValue(new Promise(resolve => { answer = resolve; }));
+            const scaling = store.scaleSelectedRecipe('42', 2);
+            store.selectedRecipe = { recipeId: '43', recipeName: 'Soup' };
+
+            answer({ ...recipe, recipeName: 'Scaled Stew' });
+            await scaling;
+
+            expect(store.selectedRecipe.recipeId).toBe('43');
+            expect(store.selectedRecipeScale).toBe(1);
+        });
+
+        it('ignores a failure when another recipe was opened meanwhile', async () => {
+            let fail;
+            recipesApi.getRecipeById.mockReturnValue(new Promise((resolve, reject) => { fail = reject; }));
+            const scaling = store.scaleSelectedRecipe('42', 2);
+            store.selectedRecipe = { recipeId: '43', recipeName: 'Soup' };
+
+            fail(new Error('boom'));
+            await scaling;
+
+            expect(store.selectedRecipeScaleError).toBeNull();
         });
     });
 });
