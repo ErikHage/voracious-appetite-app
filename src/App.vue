@@ -71,3 +71,20 @@ export default {
   },
 }
 </script>
+
+<style>
+/* On a phone, the page runs to the screen's edges. The shell's container
+   (32px a side at every width) and the page's (16px) would leave a third of
+   a narrow screen empty. Cards pad their own content, and the title moves
+   in to line up with it. Below Vuetify's sm breakpoint, 600px */
+@media (max-width: 599.98px) {
+  .fr-app-shell__main > .v-container,
+  .fr-app-shell__main .fr-container {
+    padding-inline: 0 !important;
+  }
+
+  .fr-app-shell__main .fr-page-title {
+    padding-inline: 16px;
+  }
+}
+</style>

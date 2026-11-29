@@ -4,7 +4,7 @@
   <fr-page>
     <div v-if="selectedRecipe">
       <fr-page-title :title="selectedRecipe.recipeName"/>
-      <h3 v-if="!!keywords" class="mb-6">{{ keywords }}</h3>
+      <h3 v-if="!!keywords" class="mb-6 px-4 px-sm-0">{{ keywords }}</h3>
       <fr-card flush>
         <div class="pa-1 fill-height">
           <fr-row>
