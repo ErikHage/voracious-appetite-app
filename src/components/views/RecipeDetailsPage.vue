@@ -1,25 +1,24 @@
 <template>
-  <!-- No title of its own: the recipe's name is the title. The drawer's
-       Recipes link is the way back -->
-  <fr-page>
-    <div v-if="selectedRecipe">
-      <fr-page-title :title="selectedRecipe.recipeName"/>
-      <h3 v-if="!!keywords" class="mb-6 px-4 px-sm-0">{{ keywords }}</h3>
+  <!-- The recipe's name is the title, once it has loaded. The drawer's
+       Recipes link is the way back. The sections sit 24px apart, the row's
+       gap, both across and down. Nutrition grows to meet the bottom of the
+       ingredients, so a long list leaves no hole in the left column -->
+  <fr-page :title="selectedRecipe?.recipeName">
+    <template v-if="selectedRecipe">
+      <h3 v-if="!!keywords" class="mt-0 mb-6 px-4 px-sm-0">{{ keywords }}</h3>
       <fr-row>
-        <fr-col cols="12" md="4" class="h-100 d-flex flex-column">
+        <fr-col cols="12" md="4" class="d-flex flex-column ga-6">
           <TimeAndYield
-              class="ma-1"
               :prep="selectedRecipe.prep"
               :cook="selectedRecipe.cook"
               :yield="selectedRecipe.yield"
           />
           <NutritionInfo
-              class="ma-1 mt-auto"
+              class="flex-grow-1"
               :nutrition="selectedRecipe.nutrition"/>
         </fr-col>
-        <fr-col cols="12" md="8" class="d-flex flex-column">
+        <fr-col cols="12" md="8">
           <IngredientsList
-              class="ma-1 fill-height"
               :ingredients="selectedRecipe.ingredients"/>
         </fr-col>
         <fr-col cols="12">
@@ -27,7 +26,7 @@
               :steps="selectedRecipe.steps"/>
         </fr-col>
       </fr-row>
-    </div>
+    </template>
     <!-- Stays until a load succeeds -->
     <fr-alert v-else-if="selectedRecipeError" type="error" class="mx-auto" max-width="600">
       {{ errorMessage }}
@@ -48,7 +47,6 @@ import {
   FrAlert,
   FrCol,
   FrPage,
-  FrPageTitle,
   FrRow,
   FrSkeleton,
 } from "@feral-auth/vue-components";
@@ -65,7 +63,6 @@ export default {
     FrAlert,
     FrCol,
     FrPage,
-    FrPageTitle,
     FrRow,
     FrSkeleton,
     PreparationStepsList,
