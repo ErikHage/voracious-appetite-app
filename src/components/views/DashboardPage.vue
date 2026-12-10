@@ -1,29 +1,25 @@
 <template>
-  <!-- The app's front page: centred, unlike the other pages -->
-  <fr-container>
-    <fr-row justify="center">
-      <fr-col cols="12" lg="6">
-        <div class="text-center mb-4">
-          <h1>Voracious Appetite</h1>
-          <h3 class="ma-2">An Online Recipe Store</h3>
-          <fr-image
-              :src="getAssetPath('ai-cardinal.jpg')"
-              alt="Logo"
-              width="500"
-              class="mx-auto"
-          />
-        </div>
-
-        <fr-card class="text-center" title="Let's Get Cooking!">
-          <fr-btn @click="goToRecipesList">Recipes</fr-btn>
-        </fr-card>
-      </fr-col>
-    </fr-row>
+  <!-- The app's front page: centred, unlike the other pages. The tagline
+       is not a heading: it names no section -->
+  <fr-container max-width="600">
+    <fr-stack>
+      <fr-text variant="h1" align="center">Voracious Appetite</fr-text>
+      <fr-text variant="h6" as="p" weight="semibold" align="center">An Online Recipe Store</fr-text>
+      <fr-image
+          :src="getAssetPath('ai-cardinal.jpg')"
+          alt="Logo"
+          width="500"
+          class="w-100 mx-auto"
+      />
+      <fr-card class="text-center" title="Let's Get Cooking!">
+        <fr-btn @click="goToRecipesList">Recipes</fr-btn>
+      </fr-card>
+    </fr-stack>
   </fr-container>
 </template>
 
 <script>
-import {FrBtn, FrCard, FrCol, FrContainer, FrImage, FrRow} from "@feral-auth/vue-components";
+import {FrBtn, FrCard, FrContainer, FrImage, FrStack, FrText} from "@feral-auth/vue-components";
 import {getAssetPath} from "@/utils/assets";
 
 export default {
@@ -32,10 +28,10 @@ export default {
   components: {
     FrBtn,
     FrCard,
-    FrCol,
     FrContainer,
     FrImage,
-    FrRow,
+    FrStack,
+    FrText,
   },
 
   methods: {
