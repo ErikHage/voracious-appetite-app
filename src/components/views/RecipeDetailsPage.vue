@@ -5,25 +5,29 @@
        ingredients, so a long list leaves no hole in the left column -->
   <fr-page :title="selectedRecipe?.recipeName">
     <!-- The recipe is fetched again at the chosen scale. It stays shown
-         while that load runs -->
+         while that load runs. The button lines up with the field, under
+         the field's label -->
     <template v-if="selectedRecipe" #actions>
-      <div class="d-flex align-center ga-2">
+      <fr-inline align="end">
         <fr-select
             v-model="scale"
             label="Scale"
             :options="scales"
             width="7rem"
         />
-        <fr-btn :loading="scalingStatus === 'loading'" @click="scaleRecipe">
+        <fr-btn field-height :loading="scalingStatus === 'loading'" @click="scaleRecipe">
           Scale
         </fr-btn>
-      </div>
+      </fr-inline>
     </template>
     <template v-if="selectedRecipe">
       <fr-alert v-if="selectedRecipeScaleError" color="danger" class="mb-3">
         Unable to scale this recipe
       </fr-alert>
-      <h3 v-if="!!keywords" class="mt-0 mb-3 px-6 px-sm-0">{{ keywords }}</h3>
+      <!-- Not a heading: the keywords name no section -->
+      <fr-text v-if="!!keywords" variant="subtitle1" as="p" muted class="recipe-keywords mb-3 px-6 px-sm-0">
+        {{ keywords }}
+      </fr-text>
       <fr-row>
         <fr-col cols="12" md="4" class="d-flex flex-column ga-3">
           <TimeAndYield
@@ -59,10 +63,12 @@ import {
   FrAlert,
   FrBtn,
   FrCol,
+  FrInline,
   FrPage,
   FrRow,
   FrSelect,
   FrSkeleton,
+  FrText,
 } from "@feral-auth/vue-components";
 import {useCommonStore} from "@/store";
 import TimeAndYield from "@/components/recipes/TimeAndYield.vue";
@@ -77,10 +83,12 @@ export default {
     FrAlert,
     FrBtn,
     FrCol,
+    FrInline,
     FrPage,
     FrRow,
     FrSelect,
     FrSkeleton,
+    FrText,
     PreparationStepsList,
     NutritionInfo,
     IngredientsList,

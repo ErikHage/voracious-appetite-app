@@ -76,17 +76,17 @@ describe('RecipeDetailsPage', () => {
         const { wrapper } = await mountPage(recipe);
 
         expect(wrapper.find('h1').text()).toBe('Beef Stew');
-        expect(wrapper.find('h3').text()).toBe('comfort, winter');
+        expect(wrapper.find('.recipe-keywords').text()).toBe('comfort, winter');
         expect(wrapper.text()).toContain('Time and Yield');
         expect(wrapper.text()).toContain('Nutritional Information');
         expect(wrapper.text()).toContain('Ingredients');
         expect(wrapper.text()).toContain('Brown the beef.');
     });
 
-    it.each([[[]], [undefined]])('omits the keywords heading when keywords are %s', async (keywords) => {
+    it.each([[[]], [undefined]])('omits the keywords when they are %s', async (keywords) => {
         const { wrapper } = await mountPage({ ...recipe, keywords });
 
-        expect(wrapper.find('h3').exists()).toBe(false);
+        expect(wrapper.find('.recipe-keywords').exists()).toBe(false);
     });
 
     describe('scaling', () => {
