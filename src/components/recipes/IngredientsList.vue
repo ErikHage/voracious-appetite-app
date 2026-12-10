@@ -3,15 +3,15 @@
     <fr-table label="Ingredients" :items="rows" item-value="key" empty-text="No ingredients">
       <template #row="{ item: ingredient }">
         <tr>
-          <td class="quantity-col">
-            <span class="ingredient-quantity-value">{{ ingredient.quantity.value }}</span>
+          <td class="quantity-col" shrink data-align="end">
+            <fr-text as="span" variant="inherit" weight="bold">{{ ingredient.quantity.value }}</fr-text>
             {{ toDisplayUnit(ingredient.quantity.kind) }}
           </td>
           <td class="name-col">
             {{ ingredient.name }}
-            <span v-if="ingredient.notes" class="ingredient-notes">
+            <fr-text v-if="ingredient.notes" as="span" variant="inherit" muted class="ingredient-notes font-italic">
               {{ ingredient.notes }}
-            </span>
+            </fr-text>
           </td>
         </tr>
       </template>
@@ -20,7 +20,7 @@
 </template>
 
 <script>
-import {FrCard, FrTable} from "@feral-auth/vue-components";
+import {FrCard, FrTable, FrText} from "@feral-auth/vue-components";
 import measurements from "@/utils/measurements";
 
 export default {
@@ -29,6 +29,7 @@ export default {
   components: {
     FrCard,
     FrTable,
+    FrText,
   },
 
   props: {
@@ -53,25 +54,3 @@ export default {
 }
 </script>
 
-<style scoped>
-.quantity-col {
-  width: 1%;
-  white-space: nowrap;
-  text-align: right;
-}
-
-.ingredient-quantity-value {
-  font-weight: bold;
-}
-
-.name-col {
-  width: 99%;
-  text-align: left;
-}
-
-.ingredient-notes {
-  color: grey;
-  text-align: left;
-  font-style: italic;
-}
-</style>
