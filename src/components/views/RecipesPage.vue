@@ -11,21 +11,22 @@
           placeholder="Search..."
           clearable
       />
+      <!-- A row opens its recipe, on a click, Enter or Space -->
       <fr-table
           class="mb-4"
-          height="65vh">
-        <tbody>
-        <tr v-for="recipe in filteredRecipes" :key="recipe.recipeId">
-          <td>
-            <fr-btn
-                variant="text"
-                @click="onRecipeClick(recipe.recipeId)"
-            >
-              {{ recipe.recipeName }}
-            </fr-btn>
-          </td>
-        </tr>
-        </tbody>
+          height="65vh"
+          label="Recipes"
+          :items="filteredRecipes"
+          item-value="recipeId"
+          :loading="status === 'loading'"
+          :empty-text="recipeFilter ? 'No recipe matches the search' : 'No recipes'"
+          clickable-rows
+      >
+        <template #row="{ item }">
+          <tr @click="onRecipeClick(item.recipeId)">
+            <td>{{ item.recipeName }}</td>
+          </tr>
+        </template>
       </fr-table>
       <span>Showing {{ filteredRecipes.length }} of {{ recipes.length }} recipes</span>
     </fr-card>
@@ -34,7 +35,7 @@
 
 <script>
 import {mapActions, mapState} from "pinia";
-import {FrAlert, FrBtn, FrCard, FrPage, FrTable, FrTextField} from "@feral-auth/vue-components";
+import {FrAlert, FrCard, FrPage, FrTable, FrTextField} from "@feral-auth/vue-components";
 import {useCommonStore} from "@/store";
 import {recipeFilterStorageKey} from "@/utils/constants";
 import {matchesRecipeSearch} from "@/utils/recipe-search";
@@ -44,7 +45,6 @@ export default {
 
   components: {
     FrAlert,
-    FrBtn,
     FrCard,
     FrPage,
     FrTable,
@@ -72,6 +72,7 @@ export default {
     ...mapState(useCommonStore, {
       recipes: 'recipes',
       recipesLoadError: 'recipesLoadError',
+      status: 'status',
     }),
 
     filteredRecipes() {

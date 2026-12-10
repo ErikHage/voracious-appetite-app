@@ -26,9 +26,9 @@ describe('IngredientsList', () => {
         expect(rows[2].find('.quantity-col').text()).toBe('3');
     });
 
-    it('renders no rows by default', () => {
+    it('says there are no ingredients by default', () => {
         const wrapper = mountWithPlugins(IngredientsList);
 
-        expect(wrapper.findAll('tbody tr')).toHaveLength(0);
+        expect(wrapper.findAll('tbody tr').map(row => row.text())).toEqual(['No ingredients']);
     });
 });

@@ -1,21 +1,20 @@
 <template>
   <fr-card class="fill-height" title="Ingredients" :heading-level="2">
-    <fr-table>
-      <tbody>
-      <tr v-for="(ingredient, index) in ingredients"
-          :key="ingredient.name + index">
-        <td class="quantity-col">
-          <span class="ingredient-quantity-value">{{ ingredient.quantity.value }}</span>
-          {{ toDisplayUnit(ingredient.quantity.kind) }}
-        </td>
-        <td class="name-col">
-          {{ ingredient.name }}
-          <span v-if="ingredient.notes" class="ingredient-notes">
-            {{ ingredient.notes }}
-          </span>
-        </td>
-      </tr>
-      </tbody>
+    <fr-table label="Ingredients" :items="rows" item-value="key" empty-text="No ingredients">
+      <template #row="{ item: ingredient }">
+        <tr>
+          <td class="quantity-col">
+            <span class="ingredient-quantity-value">{{ ingredient.quantity.value }}</span>
+            {{ toDisplayUnit(ingredient.quantity.kind) }}
+          </td>
+          <td class="name-col">
+            {{ ingredient.name }}
+            <span v-if="ingredient.notes" class="ingredient-notes">
+              {{ ingredient.notes }}
+            </span>
+          </td>
+        </tr>
+      </template>
     </fr-table>
   </fr-card>
 </template>
@@ -37,6 +36,13 @@ export default {
       type: Array,
       default: () => [],
     }
+  },
+
+  computed: {
+    // An ingredient has no id, and a name can repeat
+    rows() {
+      return this.ingredients.map((ingredient, index) => ({ ...ingredient, key: `${ingredient.name}-${index}` }));
+    },
   },
 
   methods: {

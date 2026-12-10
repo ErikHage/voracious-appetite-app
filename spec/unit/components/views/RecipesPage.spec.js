@@ -24,8 +24,9 @@ function mountPage(state = {}) {
     return { wrapper, router, store: useCommonStore(pinia) };
 }
 
+// The rows that are recipes: not the one that says there are none
 function recipeNames(wrapper) {
-    return wrapper.findAll('tbody tr').map(row => row.text());
+    return wrapper.findAll('tbody tr:not(.fr-table__empty)').map(row => row.text());
 }
 
 describe('RecipesPage', () => {
@@ -114,19 +115,20 @@ describe('RecipesPage', () => {
         expect(recipeNames(wrapper)).toEqual(['Lentil Soup', 'Beef Stew', 'Apple Pie']);
     });
 
-    it('shows nothing when no recipe matches', async () => {
+    it('says so when no recipe matches', async () => {
         const { wrapper } = mountPage();
 
         await wrapper.find('#filter-recipes').setValue('pizza');
 
         expect(recipeNames(wrapper)).toEqual([]);
+        expect(wrapper.find('.fr-table__empty').text()).toBe('No recipe matches the search');
         expect(wrapper.text()).toContain('Showing 0 of 3 recipes');
     });
 
     it('navigates to the recipe details when a recipe is clicked', async () => {
         const { wrapper, router } = mountPage();
 
-        await wrapper.findAll('tbody tr button')[1].trigger('click');
+        await wrapper.findAll('tbody tr:not(.fr-table__empty)')[1].trigger('click');
 
         expect(router.push).toHaveBeenCalledWith('/recipes/1');
     });

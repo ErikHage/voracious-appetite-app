@@ -1,23 +1,12 @@
 <template>
   <fr-card title="Time and Yield" :heading-level="2">
-    <fr-table>
-      <tbody>
-      <tr v-if="prep">
-        <th>Prep Time</th>
-        <td>{{ prep.value }} {{ prep.kind }}</td>
-      </tr>
-      <tr v-if="cook">
-        <th>Cook Time</th>
-        <td>{{ cook.value }} {{ cook.kind }}</td>
-      </tr>
-      <!-- `yield` is a reserved word in strict-mode JS, but works as a prop name -->
-      <!-- eslint-disable vue/no-parsing-error -->
-      <tr v-if="yield">
-        <th>Yield</th>
-        <td>{{ yield.value }} {{ yield.kind }}</td>
-      </tr>
-      <!-- eslint-enable vue/no-parsing-error -->
-      </tbody>
+    <fr-table label="Time and Yield" :items="rows" item-value="label" empty-text="No times or yield">
+      <template #row="{ item }">
+        <tr>
+          <th>{{ item.label }}</th>
+          <td>{{ item.value }} {{ item.kind }}</td>
+        </tr>
+      </template>
     </fr-table>
   </fr-card>
 </template>
@@ -45,6 +34,15 @@ export default {
     yield: {
       type: Object,
       default: null,
+    },
+  },
+
+  computed: {
+    // Only what the recipe gives
+    rows() {
+      return [['Prep Time', this.prep], ['Cook Time', this.cook], ['Yield', this.yield]]
+          .filter(([, amount]) => amount)
+          .map(([label, amount]) => ({ label, ...amount }));
     },
   },
 }

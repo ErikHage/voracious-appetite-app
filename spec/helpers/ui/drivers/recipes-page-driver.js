@@ -23,14 +23,19 @@ const byName = (a, b) => a.localeCompare(b);
  */
 export function createRecipesPageDriver(page) {
     const heading = page.getByRole('heading', { name: 'Recipes', level: 1 });
-    const recipeButtons = page.getByRole('table').getByRole('button');
-    const recipeButton = name => page.getByRole('table').getByRole('button', { name, exact: true });
+    // Each recipe is a row that opens it. The table's other rows, the
+    // skeleton while it loads and the one that says there are none, are not
+    // recipes, so only the rows of FrTable's own tbody count
+    const table = page.getByRole('table', { name: 'Recipes', exact: true });
+    const recipeRows = table.getByRole('row')
+        .and(page.locator('#page-rows-tbody > tr:not(.fr-table__empty)'));
+    const recipeRow = name => table.getByRole('row', { name, exact: true });
     const counter = page.getByText(/^Showing \d+ of \d+ recipes$/);
 
     async function listedNames(what) {
         // Waits for the recipes to load before reading them
-        await expectNotEmpty(recipeButtons, what);
-        return (await recipeButtons.allTextContents()).map(name => name.trim());
+        await expectNotEmpty(recipeRows, what);
+        return (await recipeRows.allTextContents()).map(name => name.trim());
     }
 
     // `Showing M of N recipes`, as numbers
@@ -40,7 +45,7 @@ export function createRecipesPageDriver(page) {
     }
 
     async function listIsEmpty(what) {
-        await expectCount(recipeButtons, 0, what);
+        await expectCount(recipeRows, 0, what);
         await expectText(counter, /^Showing 0 of [1-9]\d* recipes$/, what);
     }
 
@@ -58,7 +63,7 @@ export function createRecipesPageDriver(page) {
         },
 
         async openRecipe(recipe) {
-            await recipeButton(recipe.name).click();
+            await recipeRow(recipe.name).click();
         },
 
         /** Returns `{ name }` for the first listed recipe that fits. */
@@ -90,11 +95,11 @@ export function createRecipesPageDriver(page) {
             // reads the full list. Since M can't exceed N, it also proves the
             // search narrowed the list
             await expectNotText(counter, `Showing ${total} of ${total} recipes`, what);
-            await expectVisible(recipeButton(recipe.name), what);
+            await expectVisible(recipeRow(recipe.name), what);
 
             const { shown } = await counted();
 
-            await expectCount(recipeButtons, shown, what);
+            await expectCount(recipeRows, shown, what);
         },
 
         async searchFoundNothing() {
