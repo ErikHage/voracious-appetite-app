@@ -58,7 +58,7 @@ describe('App', () => {
         expect(shell.props()).toMatchObject({
             title: 'Feral', subtitle: 'Voracious Appetite', storagePrefix: 'voracious-appetite',
         });
-        const links = wrapper.findAll('nav#app-nav .v-list-item').map(link => link.attributes('aria-label'));
+        const links = wrapper.findAll('nav#app-nav a').map(link => link.attributes('aria-label'));
         expect(links).toEqual(['Home', 'Recipes']);
     });
 
@@ -126,10 +126,10 @@ describe('App', () => {
 
     it("shows the page's breadcrumbs in the toolbar: Recipes, linked, then the recipe", async () => {
         ({ wrapper } = await mountApp('/recipes/beef-stew', { recipes, selectedRecipe: { recipeId: 'beef-stew', recipeName: 'Beef Stew' } }));
-        const crumbs = wrapper.find('.v-app-bar .fr-breadcrumbs');
+        const crumbs = wrapper.find('header .fr-breadcrumbs');
 
-        expect(crumbs.findAll('.v-breadcrumbs-item').map(item => item.text())).toEqual(['Recipes', 'Beef Stew']);
-        expect(crumbs.find('a.v-breadcrumbs-item--link').attributes('href')).toBe('/recipes');
+        expect(crumbs.findAll('a, [aria-current="page"]').map(item => item.text())).toEqual(['Recipes', 'Beef Stew']);
+        expect(crumbs.find('a').attributes('href')).toBe('/recipes');
     });
 
     it("shows the route's page in the shell's main area", async () => {

@@ -54,22 +54,22 @@ describe('RecipeDetailsPage', () => {
     it('shows a skeleton loader until the recipe is loaded', async () => {
         const { wrapper } = await mountPage(null);
 
-        expect(wrapper.find('.v-skeleton-loader').exists()).toBe(true);
+        expect(wrapper.find('.fr-skeleton').exists()).toBe(true);
         expect(wrapper.find('h1').exists()).toBe(false);
     });
 
     it('says when the recipe was not found, in place of the skeleton', async () => {
         const { wrapper } = await mountPage(null, { selectedRecipeError: 'not-found' });
 
-        expect(wrapper.find('.v-alert').text()).toContain('Recipe not found');
-        expect(wrapper.find('.v-skeleton-loader').exists()).toBe(false);
+        expect(wrapper.find('.fr-alert').text()).toContain('Recipe not found');
+        expect(wrapper.find('.fr-skeleton').exists()).toBe(false);
     });
 
     it('says when the recipe could not be loaded for another reason', async () => {
         const { wrapper } = await mountPage(null, { selectedRecipeError: 'failed' });
 
-        expect(wrapper.find('.v-alert').text()).toContain('Unable to load this recipe');
-        expect(wrapper.find('.v-skeleton-loader').exists()).toBe(false);
+        expect(wrapper.find('.fr-alert').text()).toContain('Unable to load this recipe');
+        expect(wrapper.find('.fr-skeleton').exists()).toBe(false);
     });
 
     it('shows the recipe name, keywords and sections once loaded', async () => {
@@ -90,7 +90,7 @@ describe('RecipeDetailsPage', () => {
     });
 
     describe('scaling', () => {
-        const scaleSelect = wrapper => wrapper.findComponent({ name: 'VSelect' });
+        const scaleSelect = wrapper => wrapper.findComponent({ name: 'FrSelect' });
         const scaleButton = wrapper => wrapper.findAll('button').find(button => button.text() === 'Scale');
         const choose = async (wrapper, scale) => {
             scaleSelect(wrapper).vm.$emit('update:modelValue', scale);
@@ -107,7 +107,7 @@ describe('RecipeDetailsPage', () => {
         it('offers the scales 1, 2 and 3, starting at 1', async () => {
             const { wrapper } = await mountPage(recipe);
 
-            expect(scaleSelect(wrapper).props('items')).toEqual([1, 2, 3]);
+            expect(scaleSelect(wrapper).props('options')).toEqual([1, 2, 3]);
             expect(scaleSelect(wrapper).props('modelValue')).toBe(1);
             expect(scaleSelect(wrapper).props('label')).toBe('Scale');
         });
@@ -137,7 +137,7 @@ describe('RecipeDetailsPage', () => {
             await flushPromises();
 
             expect(scaleSelect(wrapper).props('modelValue')).toBe(2);
-            expect(wrapper.find('.v-alert').text()).toContain('Unable to scale this recipe');
+            expect(wrapper.find('.fr-alert').text()).toContain('Unable to scale this recipe');
             // The recipe stays shown
             expect(wrapper.find('h1').text()).toBe('Beef Stew');
         });
@@ -145,13 +145,14 @@ describe('RecipeDetailsPage', () => {
         it('shows the button as loading while a scaled load runs', async () => {
             const { wrapper } = await mountPage(recipe, { scalingStatus: 'loading' });
 
-            expect(scaleButton(wrapper).classes()).toContain('v-btn--loading');
+            const button = wrapper.findAllComponents({ name: 'FrBtn' }).find(btn => btn.text() === 'Scale');
+            expect(button.props('loading')).toBe(true);
         });
 
         it('shows no scale error while none is set', async () => {
             const { wrapper } = await mountPage(recipe);
 
-            expect(wrapper.find('.v-alert').exists()).toBe(false);
+            expect(wrapper.find('.fr-alert').exists()).toBe(false);
         });
 
         it('opens the next recipe at 1x', async () => {

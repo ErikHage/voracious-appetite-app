@@ -31,10 +31,9 @@ export function activeViewFor(path) {
  * link, and on a recipe's page Recipes (a link back to the list) and then
  * the recipe. `recipe` is the one the store last loaded; it names the crumb
  * only once it's this page's, so until its page has loaded it, or when it
- * can't be, the trail stops at Recipes. On a `small` screen, the last crumb
- * alone. Empty for a path under no link
+ * can't be, the trail stops at Recipes. Empty for a path under no link
  */
-export function crumbsFor(path, recipe, small) {
+export function crumbsFor(path, recipe) {
     const link = links.find(item => item.value === activeViewFor(path));
     if (!link) {
         return [];
@@ -47,5 +46,5 @@ export function crumbsFor(path, recipe, small) {
         crumbs.push({ title: recipe.recipeName });
     }
 
-    return small ? crumbs.slice(-1) : crumbs;
+    return crumbs;
 }

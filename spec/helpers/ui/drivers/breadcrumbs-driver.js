@@ -20,9 +20,5 @@ export function createBreadcrumbsDriver(page) {
             await expectText(crumbs, ['Recipes', recipe.name], what);
             await expectVisible(recipesLink, what);
         },
-
-        async showsOnlyRecipe(recipe) {
-            await expectText(crumbs, [recipe.name], `the breadcrumbs showing recipe "${recipe.name}" alone`);
-        },
     };
 }

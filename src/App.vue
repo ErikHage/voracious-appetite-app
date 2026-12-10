@@ -15,14 +15,10 @@
       :view-title="viewTitle"
   >
     <!-- The page's place, as the component playground shows it: Recipes,
-         then the recipe on its page; the last crumb alone on a small screen -->
+         then the recipe on its page. A trail too long for the toolbar is
+         cut off at its edge -->
     <template #toolbar-start>
-      <fr-breadcrumbs
-          :items="crumbs"
-          density="compact"
-          class="pa-0 text-no-wrap overflow-hidden"
-          style="min-width: 0"
-      />
+      <fr-breadcrumbs :items="crumbs"/>
     </template>
     <router-view/>
   </fr-app-shell>
@@ -54,10 +50,8 @@ export default {
       return activeViewFor(this.$route.path);
     },
 
-    // Below the shell's small-screen breakpoint, the toolbar has room for
-    // the last crumb alone
     crumbs() {
-      return crumbsFor(this.$route.path, this.selectedRecipe, this.$vuetify.display.smAndDown);
+      return crumbsFor(this.$route.path, this.selectedRecipe);
     },
 
     // The recipe's name once its page has loaded it. Until then, or when it
@@ -72,19 +66,3 @@ export default {
 }
 </script>
 
-<style>
-/* On a phone, the page runs to the screen's edges. The shell's container
-   (32px a side at every width) and the page's (16px) would leave a third of
-   a narrow screen empty. Cards pad their own content, and the title moves
-   in to line up with it. Below Vuetify's sm breakpoint, 600px */
-@media (max-width: 599.98px) {
-  .fr-app-shell__main > .v-container,
-  .fr-app-shell__main .fr-container {
-    padding-inline: 0 !important;
-  }
-
-  .fr-app-shell__main .fr-page-title {
-    padding-inline: 16px;
-  }
-}
-</style>

@@ -21,12 +21,5 @@ export function createBreadcrumbs(world, driver) {
 
             await driver.leadsToRecipe(world.recipeNamed(params.recipe));
         },
-
-        /** `recipe`: the trail is the recipe alone, as on a phone. */
-        async checkShowsOnlyRecipe(...args) {
-            const params = parseDslArgs(args, { recipe: alias() });
-
-            await driver.showsOnlyRecipe(world.recipeNamed(params.recipe));
-        },
     };
 }

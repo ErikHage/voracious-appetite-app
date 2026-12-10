@@ -169,7 +169,7 @@ describe('RecipesPage', () => {
             sessionStorage.setItem(recipeFilterStorageKey, 'soup');
             const { wrapper } = mountPage();
 
-            await wrapper.find('.v-field__clearable .v-icon').trigger('click');
+            await wrapper.find('[aria-label="Clear"]').trigger('click');
 
             expect(sessionStorage.getItem(recipeFilterStorageKey)).toBeNull();
             expect(wrapper.text()).toContain('Showing 3 of 3 recipes');
@@ -179,14 +179,14 @@ describe('RecipesPage', () => {
     it('shows the load error as an error alert', () => {
         const { wrapper } = mountPage({ recipesLoadError: 'Unable to load recipes' });
 
-        const alert = wrapper.find('.v-alert');
+        const alert = wrapper.findComponent({ name: 'FrAlert' });
         expect(alert.text()).toContain('Unable to load recipes');
-        expect(alert.classes()).toContain('text-error');
+        expect(alert.props('color')).toBe('danger');
     });
 
     it('shows no alert when the recipes loaded', () => {
         const { wrapper } = mountPage();
 
-        expect(wrapper.find('.v-alert').exists()).toBe(false);
+        expect(wrapper.find('.fr-alert').exists()).toBe(false);
     });
 });

@@ -20,8 +20,8 @@ export function createRecipeDetailsPageDriver(page) {
     const main = page.getByRole('main');
     // Shown once the recipe has loaded; a skeleton stands in until then
     const heading = main.getByRole('heading', { level: 1 });
-    // The skeleton announces itself as an alert named "Loading..."
-    const loading = main.getByRole('alert', { name: 'Loading...' });
+    // The skeleton announces itself as a status named "Loading"
+    const loading = main.getByRole('status', { name: 'Loading', exact: true });
     const notFound = main.getByRole('alert').filter({ hasText: 'Recipe not found' });
     // `recipes/<id>`, where the id is whatever the service gave the recipe
     const detailsUrl = new RegExp(`^${escapeForRegExp(urlOf('recipes/'))}[^/]+$`);
@@ -92,7 +92,7 @@ export function createRecipeDetailsPageDriver(page) {
             // soon as something that shouldn't be there went away.
             // openUnknownRecipe waited until the app had handled the 404, so
             // the page has settled
-            expectThat(await loading.count() === 0, 'no "Loading..." skeleton', 'it is still shown', what);
+            expectThat(await loading.count() === 0, 'no "Loading" skeleton', 'it is still shown', what);
             expectThat(await heading.count() === 0, 'no recipe heading', 'a heading', what);
         },
 

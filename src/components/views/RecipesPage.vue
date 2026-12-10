@@ -2,7 +2,7 @@
   <fr-page title="Recipes">
     <!-- Stays until a load succeeds: a fading message would leave an empty list
          with nothing saying why -->
-    <fr-alert v-if="recipesLoadError" type="error" class="mb-4">{{ recipesLoadError }}</fr-alert>
+    <fr-alert v-if="recipesLoadError" color="danger" class="mb-4">{{ recipesLoadError }}</fr-alert>
     <fr-card>
       <fr-text-field
           id="filter-recipes"
@@ -10,7 +10,6 @@
           v-model="recipeFilter"
           placeholder="Search..."
           clearable
-          hide-details
       />
       <fr-table
           class="mb-4"

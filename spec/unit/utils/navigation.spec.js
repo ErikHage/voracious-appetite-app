@@ -28,31 +28,23 @@ describe('navigation', () => {
             ['/', [{ title: 'Home' }]],
             ['/recipes', [{ title: 'Recipes' }]],
         ])("names %s's page alone, not as a link", (path, crumbs) => {
-            expect(crumbsFor(path, stew, false)).toEqual(crumbs);
+            expect(crumbsFor(path, stew)).toEqual(crumbs);
         });
 
         it("leads from Recipes, as a link, to the recipe on its page", () => {
-            expect(crumbsFor('/recipes/beef-stew', stew, false)).toEqual([recipes, { title: 'Beef Stew' }]);
+            expect(crumbsFor('/recipes/beef-stew', stew)).toEqual([recipes, { title: 'Beef Stew' }]);
         });
 
         it("stops at Recipes until the page's recipe has loaded, or when it can't be", () => {
-            expect(crumbsFor('/recipes/beef-stew', null, false)).toEqual([recipes]);
+            expect(crumbsFor('/recipes/beef-stew', null)).toEqual([recipes]);
         });
 
         it("stops at Recipes when the last recipe loaded is another page's", () => {
-            expect(crumbsFor('/recipes/lentil-soup', stew, false)).toEqual([recipes]);
-        });
-
-        it.each([
-            ['/', [{ title: 'Home' }]],
-            ['/recipes', [{ title: 'Recipes' }]],
-            ['/recipes/beef-stew', [{ title: 'Beef Stew' }]],
-        ])('shows only the last crumb for %s on a small screen', (path, crumbs) => {
-            expect(crumbsFor(path, stew, true)).toEqual(crumbs);
+            expect(crumbsFor('/recipes/lentil-soup', stew)).toEqual([recipes]);
         });
 
         it('has none for a path under no link', () => {
-            expect(crumbsFor('/unknown', stew, false)).toEqual([]);
+            expect(crumbsFor('/unknown', stew)).toEqual([]);
         });
     });
 });

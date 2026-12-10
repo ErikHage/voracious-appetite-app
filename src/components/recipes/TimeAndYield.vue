@@ -1,5 +1,5 @@
 <template>
-  <fr-card title="Time and Yield">
+  <fr-card title="Time and Yield" :heading-level="2">
     <fr-table>
       <tbody>
       <tr v-if="prep">

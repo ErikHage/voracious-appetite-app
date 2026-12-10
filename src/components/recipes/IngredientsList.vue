@@ -1,5 +1,5 @@
 <template>
-  <fr-card class="fill-height" title="Ingredients">
+  <fr-card class="fill-height" title="Ingredients" :heading-level="2">
     <fr-table>
       <tbody>
       <tr v-for="(ingredient, index) in ingredients"

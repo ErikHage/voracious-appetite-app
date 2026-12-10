@@ -1,5 +1,5 @@
 <template>
-  <fr-card class="fill-height" title="Steps">
+  <fr-card class="fill-height" title="Steps" :heading-level="2">
     <ol class="ml-6">
       <li
           v-for="(step, index) in steps"

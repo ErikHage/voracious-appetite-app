@@ -9,7 +9,7 @@
           <fr-image
               :src="getAssetPath('ai-cardinal.jpg')"
               alt="Logo"
-              max-width="500"
+              width="500"
               class="mx-auto"
           />
         </div>

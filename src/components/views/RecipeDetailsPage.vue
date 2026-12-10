@@ -1,6 +1,6 @@
 <template>
   <!-- The recipe's name is the title, once it has loaded. The drawer's
-       Recipes link is the way back. The sections sit 24px apart, the row's
+       Recipes link is the way back. The sections sit 12px apart, the row's
        gap, both across and down. Nutrition grows to meet the bottom of the
        ingredients, so a long list leaves no hole in the left column -->
   <fr-page :title="selectedRecipe?.recipeName">
@@ -10,10 +10,9 @@
       <div class="d-flex align-center ga-2">
         <fr-select
             v-model="scale"
-            class="scale-select"
             label="Scale"
-            :items="scales"
-            hide-details
+            :options="scales"
+            width="7rem"
         />
         <fr-btn :loading="scalingStatus === 'loading'" @click="scaleRecipe">
           Scale
@@ -21,12 +20,12 @@
       </div>
     </template>
     <template v-if="selectedRecipe">
-      <fr-alert v-if="selectedRecipeScaleError" type="error" class="mb-6">
+      <fr-alert v-if="selectedRecipeScaleError" color="danger" class="mb-3">
         Unable to scale this recipe
       </fr-alert>
-      <h3 v-if="!!keywords" class="mt-0 mb-6 px-4 px-sm-0">{{ keywords }}</h3>
+      <h3 v-if="!!keywords" class="mt-0 mb-3 px-6 px-sm-0">{{ keywords }}</h3>
       <fr-row>
-        <fr-col cols="12" md="4" class="d-flex flex-column ga-6">
+        <fr-col cols="12" md="4" class="d-flex flex-column ga-3">
           <TimeAndYield
               :prep="selectedRecipe.prep"
               :cook="selectedRecipe.cook"
@@ -47,16 +46,10 @@
       </fr-row>
     </template>
     <!-- Stays until a load succeeds -->
-    <fr-alert v-else-if="selectedRecipeError" type="error" class="mx-auto" max-width="600">
+    <fr-alert v-else-if="selectedRecipeError" color="danger" class="mx-auto" max-width="600">
       {{ errorMessage }}
     </fr-alert>
-    <fr-skeleton
-        v-else
-        type="heading, paragraph, paragraph"
-        elevation="2"
-        class="mx-auto"
-        max-width="600"
-    />
+    <fr-skeleton v-else variant="article" width="600" class="mx-auto"/>
   </fr-page>
 </template>
 
@@ -157,9 +150,3 @@ export default {
 }
 </script>
 
-<style scoped>
-/* Wide enough for the label and one digit */
-.scale-select {
-  width: 7rem;
-}
-</style>

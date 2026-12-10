@@ -1,5 +1,5 @@
 <template>
-  <fr-card title="Nutritional Information">
+  <fr-card title="Nutritional Information" :heading-level="2">
     <fr-table>
       <tbody >
       <tr>

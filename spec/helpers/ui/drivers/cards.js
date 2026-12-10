@@ -1,12 +1,10 @@
 /**
- * A card on a recipe's page, found by its title. Cards have no role, so this
- * is CSS: the `.v-card` whose own title reads exactly `title`. FrCard puts the
- * title in a `.v-card-item` of its own, so the item is matched as a direct
- * child. The page's outer card contains every other card, so matching on its
- * text alone would find two.
+ * A card on a recipe's page, found by its title. A card has no role, but its
+ * title is a level-2 heading. So this is the `.fr-card` that holds the
+ * heading whose name is exactly `title`. No card on the page holds another.
  */
-export const cardTitled = (page, title) => page.getByRole('main')
-    .locator(`.v-card:has(> .v-card-item .v-card-title:text-is("${title}"))`);
+export const cardTitled = (page, title) => page.getByRole('main').locator('.fr-card')
+    .filter({ has: page.getByRole('heading', { level: 2, name: title, exact: true }) });
 
 /** Each row of a card's table, as `[header or first cell, ...cells]` text, trimmed. */
 export async function rowTexts(card) {

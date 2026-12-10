@@ -21,12 +21,12 @@ test.describe('Breadcrumbs', () => {
         await recipesPage.checkIsShown();
     });
 
-    test('show the recipe alone on a phone', async ({ recipesPage, recipeDetailsPage }) => {
+    test('keep the whole trail on a phone', async ({ recipesPage, recipeDetailsPage }) => {
         await recipesPage.open('screen: phone');
         await recipesPage.chooseRecipe('recipe: chosen');
         await recipesPage.openRecipe('recipe: chosen');
         await recipeDetailsPage.checkShows('recipe: chosen');
 
-        await recipeDetailsPage.breadcrumbs.checkShowsOnlyRecipe('recipe: chosen');
+        await recipeDetailsPage.breadcrumbs.checkLeadsToRecipe('recipe: chosen');
     });
 });
