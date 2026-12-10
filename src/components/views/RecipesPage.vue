@@ -28,14 +28,14 @@
           </tr>
         </template>
       </fr-table>
-      <span>Showing {{ filteredRecipes.length }} of {{ recipes.length }} recipes</span>
+      <fr-text variant="body2" muted>Showing {{ filteredRecipes.length }} of {{ recipes.length }} recipes</fr-text>
     </fr-card>
   </fr-page>
 </template>
 
 <script>
 import {mapActions, mapState} from "pinia";
-import {FrAlert, FrCard, FrPage, FrTable, FrTextField} from "@feral-auth/vue-components";
+import {FrAlert, FrCard, FrPage, FrTable, FrText, FrTextField} from "@feral-auth/vue-components";
 import {useCommonStore} from "@/store";
 import {recipeFilterStorageKey} from "@/utils/constants";
 import {matchesRecipeSearch} from "@/utils/recipe-search";
@@ -48,6 +48,7 @@ export default {
     FrCard,
     FrPage,
     FrTable,
+    FrText,
     FrTextField,
   },
 
