@@ -5,3 +5,5 @@ export const recipeServiceBaseUrl = {
 };
 
 export const recipeFilterStorageKey = 'voracious-appetite.recipeFilter';
+
+export const recipeDraftStorageKey = 'voracious-appetite.recipeDraft';

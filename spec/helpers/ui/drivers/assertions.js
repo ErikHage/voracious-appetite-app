@@ -55,6 +55,11 @@ export async function expectValue(locator, value, what) {
     await expect(locator, failureMessage(what, `${locator} to hold "${value}"`)).toHaveValue(value);
 }
 
+/** The field has the keyboard's focus. */
+export async function expectFocused(locator, what) {
+    await expect(locator, failureMessage(what, `${locator} to have the focus`)).toBeFocused();
+}
+
 export async function expectCount(locator, count, what) {
     await expect(locator, failureMessage(what, `${locator} to match ${count} element(s)`)).toHaveCount(count);
 }

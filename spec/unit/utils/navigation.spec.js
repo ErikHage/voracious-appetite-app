@@ -1,12 +1,13 @@
 import { activeViewFor, crumbsFor, sections } from '@/utils/navigation';
 
 describe('navigation', () => {
-    it('links Home and Recipes, in one section with no heading, each named by its route', () => {
+    it('links Home, Recipes and the Recipe editor, in one section with no heading, each named by its route', () => {
         expect(sections).toHaveLength(1);
         expect(sections[0].label).toBeUndefined();
         expect(sections[0].items.map(item => [item.title, item.to, item.value])).toEqual([
             ['Home', '/', 'dashboard'],
             ['Recipes', '/recipes', 'recipes-list'],
+            ['Recipe editor', '/recipe-editor', 'recipe-editor'],
         ]);
     });
 
@@ -14,6 +15,7 @@ describe('navigation', () => {
         ['/', 'dashboard'],
         ['/recipes', 'recipes-list'],
         ['/recipes/beef-stew', 'recipes-list'],
+        ['/recipe-editor', 'recipe-editor'],
         ['/recipesx', ''],
         ['/unknown', ''],
     ])('marks %s as the link %j', (path, value) => {
@@ -27,6 +29,7 @@ describe('navigation', () => {
         it.each([
             ['/', [{ title: 'Home' }]],
             ['/recipes', [{ title: 'Recipes' }]],
+            ['/recipe-editor', [{ title: 'Recipe editor' }]],
         ])("names %s's page alone, not as a link", (path, crumbs) => {
             expect(crumbsFor(path, stew)).toEqual(crumbs);
         });

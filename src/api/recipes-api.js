@@ -27,7 +27,19 @@ async function getRecipeById(recipeId, scale) {
     }
 }
 
+// `{ valid, problems }`: what breaks my-recipes' standards. The service saves nothing
+async function validateRecipe(recipe) {
+    try {
+        const response = await axios.post(`${recipeServiceBaseUrl.v0}/recipes/validate`, recipe);
+        return response.data;
+    } catch (err) {
+        console.log('Error validating a recipe');
+        throw err;
+    }
+}
+
 export default {
     getRecipes: withApiErrorHandling(getRecipes),
     getRecipeById: withApiErrorHandling(getRecipeById),
+    validateRecipe: withApiErrorHandling(validateRecipe),
 };

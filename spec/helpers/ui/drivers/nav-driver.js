@@ -17,6 +17,7 @@ import { expectAttribute, expectCount } from './assertions';
 const destinations = {
     home: 'Home',
     recipes: 'Recipes',
+    'recipe editor': 'Recipe editor',
 };
 
 const phoneWidth = 960;

@@ -6,6 +6,7 @@ import { createNavDriver } from './nav-driver';
 import { createNutritionInfoDriver } from './nutrition-info-driver';
 import { createPreparationStepsDriver } from './preparation-steps-driver';
 import { createRecipeDetailsPageDriver } from './recipe-details-page-driver';
+import { createRecipeEditorPageDriver } from './recipe-editor-page-driver';
 import { createRecipeSearchDriver } from './recipe-search-driver';
 import { createRecipesPageDriver } from './recipes-page-driver';
 import { createTimeAndYieldDriver } from './time-and-yield-driver';
@@ -21,6 +22,7 @@ export function createDrivers(page) {
         nutritionInfo: createNutritionInfoDriver(page),
         preparationSteps: createPreparationStepsDriver(page),
         recipeDetailsPage: createRecipeDetailsPageDriver(page),
+        recipeEditorPage: createRecipeEditorPageDriver(page),
         recipesPage: createRecipesPageDriver(page),
         recipeSearch: createRecipeSearchDriver(page),
         timeAndYield: createTimeAndYieldDriver(page),

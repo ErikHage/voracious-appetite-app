@@ -2,6 +2,7 @@ import router from '@/router';
 import DashboardPage from '@/components/views/DashboardPage.vue';
 import RecipesPage from '@/components/views/RecipesPage.vue';
 import RecipeDetailsPage from '@/components/views/RecipeDetailsPage.vue';
+import RecipeEditorPage from '@/components/views/RecipeEditorPage.vue';
 
 describe('router', () => {
     it('serves the app under /apps/voracious-appetite/', () => {
@@ -12,6 +13,7 @@ describe('router', () => {
         ['/', 'dashboard', DashboardPage],
         ['/recipes', 'recipes-list', RecipesPage],
         ['/recipes/42', 'recipe-details', RecipeDetailsPage],
+        ['/recipe-editor', 'recipe-editor', RecipeEditorPage],
     ])('resolves %s to the %s route', (path, name, component) => {
         const route = router.resolve(path);
 

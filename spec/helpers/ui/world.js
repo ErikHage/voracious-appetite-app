@@ -13,6 +13,7 @@ import { createDrivers } from './drivers/drivers';
 export function createWorld(page) {
     const recipesByAlias = new Map();
     const unscaledYieldsByAlias = new Map();
+    const draftsByAlias = new Map();
 
     return {
         /** So a page object can be handed the driver it drives. */
@@ -50,10 +51,32 @@ export function createWorld(page) {
             return yieldShown;
         },
 
-        /** Forgets every name. Nothing to tear down: the suite only reads. */
+        /** A recipe typed or loaded into the Recipe editor, as its file should come out. */
+        nameDraft(alias, draft) {
+            if (draftsByAlias.has(alias)) {
+                throw new Error(`a draft called "${alias}" is already in this test -- give the second one another name`);
+            }
+            draftsByAlias.set(alias, draft);
+        },
+
+        draftNamed(alias) {
+            const draft = draftsByAlias.get(alias);
+
+            if (draft === undefined) {
+                throw new Error(`no draft called "${alias}" in this test -- write one first with recipeEditorPage.fillIn('recipe: ${alias}')`);
+            }
+
+            return draft;
+        },
+
+        /**
+         * Forgets every name. Nothing to tear down: the suite only reads, and
+         * the Recipe editor keeps its draft in the test's own browser.
+         */
         async cleanup() {
             recipesByAlias.clear();
             unscaledYieldsByAlias.clear();
+            draftsByAlias.clear();
         },
     };
 }

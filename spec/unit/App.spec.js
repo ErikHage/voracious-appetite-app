@@ -51,7 +51,7 @@ describe('App', () => {
         wrapper?.unmount();
     });
 
-    it('runs in FrAppShell, with Home and Recipes in its drawer', async () => {
+    it('runs in FrAppShell, with Home, Recipes and the Recipe editor in its drawer', async () => {
         ({ wrapper } = await mountApp());
         const shell = wrapper.findComponent({ name: 'FrAppShell' });
 
@@ -59,7 +59,7 @@ describe('App', () => {
             title: 'Feral', subtitle: 'Voracious Appetite', storagePrefix: 'voracious-appetite',
         });
         const links = wrapper.findAll('nav#app-nav a').map(link => link.attributes('aria-label'));
-        expect(links).toEqual(['Home', 'Recipes']);
+        expect(links).toEqual(['Home', 'Recipes', 'Recipe editor']);
     });
 
     it("names the drawer Feral, over the app's name", async () => {

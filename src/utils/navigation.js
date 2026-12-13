@@ -1,13 +1,14 @@
 /**
  * The side drawer's one section, and its links, in order, as FrAppShell
  * takes them. Each link's value is its route's name. The section has no
- * label: a heading would only add a way to collapse two links
+ * label: a heading would only add a way to collapse three links
  */
 export const sections = [
     {
         items: [
             { value: 'dashboard', title: 'Home', icon: 'mdi-home', to: '/' },
             { value: 'recipes-list', title: 'Recipes', icon: 'mdi-silverware-fork-knife', to: '/recipes' },
+            { value: 'recipe-editor', title: 'Recipe editor', icon: 'mdi-file-document-edit', to: '/recipe-editor' },
         ],
     },
 ];

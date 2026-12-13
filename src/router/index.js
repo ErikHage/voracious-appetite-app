@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import DashboardPage from "@/components/views/DashboardPage.vue";
 import RecipesPage from "@/components/views/RecipesPage.vue";
 import RecipeDetailsPage from "@/components/views/RecipeDetailsPage.vue";
+import RecipeEditorPage from "@/components/views/RecipeEditorPage.vue";
 
 const routes = [
     {
@@ -21,6 +22,12 @@ const routes = [
         path: '/recipes/:recipeId',
         name: 'recipe-details',
         component: RecipeDetailsPage,
+        meta: {},
+    },
+    {
+        path: '/recipe-editor',
+        name: 'recipe-editor',
+        component: RecipeEditorPage,
         meta: {},
     },
 ];

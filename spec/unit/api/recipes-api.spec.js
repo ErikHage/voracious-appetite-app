@@ -61,4 +61,22 @@ describe('recipes-api', () => {
             });
         });
     });
+
+    describe('validateRecipe', () => {
+        it('posts the recipe to be checked and returns the response data', async () => {
+            const recipe = { recipeName: 'Soup' };
+            const result = { valid: true, problems: [] };
+            vi.spyOn(axios, 'post').mockResolvedValue({ data: result });
+
+            expect(await recipesApi.validateRecipe(recipe)).toEqual(result);
+            expect(axios.post).toHaveBeenCalledWith(`${baseUrl}/recipes/validate`, recipe);
+        });
+
+        it('throws an ApiError carrying the response status', async () => {
+            vi.spyOn(axios, 'post').mockRejectedValue(
+                new AxiosError('Bad Request', 'ERR_BAD_REQUEST', {}, {}, { status: 400, data: null }));
+
+            await expect(recipesApi.validateRecipe([])).rejects.toMatchObject({ name: 'ApiError', status: 400 });
+        });
+    });
 });

@@ -3,6 +3,7 @@ import { test as base } from '@playwright/test';
 import { createWorld } from './world';
 import { createDashboardPage } from './pages/dashboard-page';
 import { createRecipeDetailsPage } from './pages/recipe-details-page';
+import { createRecipeEditorPage } from './pages/recipe-editor-page';
 import { createRecipesPage } from './pages/recipes-page';
 
 /**
@@ -34,5 +35,9 @@ export const test = base.extend({
 
     recipeDetailsPage: async ({ world }, use) => {
         await use(createRecipeDetailsPage(world, world.drivers.recipeDetailsPage));
+    },
+
+    recipeEditorPage: async ({ world }, use) => {
+        await use(createRecipeEditorPage(world, world.drivers.recipeEditorPage));
     },
 });
