@@ -43,6 +43,7 @@ describe('recipe-draft', () => {
             expect(draft.ingredients).toEqual([{ name: '', value: '', kind: '', notes: '' }]);
             expect(draft.steps).toEqual([{ text: '' }]);
             expect(draft.prep.kind).toBe('minutes');
+            expect(draft.fileName).toBe('');
         });
 
         it('gives each new recipe its own id', () => {

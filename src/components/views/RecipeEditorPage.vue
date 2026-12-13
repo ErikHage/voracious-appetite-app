@@ -1,7 +1,10 @@
 <template>
+  <!-- Every field's label sits inside it, Vuetify's floating label -->
+  <fr-field-defaults-provider label-position="inside">
   <fr-page title="Recipe editor">
     <template #actions>
       <fr-btn id="clear-draft" label="Clear" variant="text" color="neutral" @click="clearDraft"/>
+      <fr-btn id="load-recipe" label="Load" variant="text" icon="mdi-file-upload" @click="openLoad"/>
       <fr-btn id="check-recipe" label="Check" variant="tonal" :loading="checking" @click="check"/>
       <fr-btn id="convert-to-json" label="Convert to JSON" :loading="checking" @click="convert"/>
     </template>
@@ -19,25 +22,9 @@
     >
       <template #default="{ tab: shown }">
         <fr-stack v-if="shown === 'form'">
-          <fr-card title="Load a recipe" :heading-level="2">
-            <fr-stack>
-              <fr-file-field
-                  id="load-file"
-                  v-model="file"
-                  label="Recipe file"
-                  accept=".json,application/json"
-                  hint="Loading a recipe replaces what is in the form."
-                  @update:model-value="loadFile"
-              />
-              <fr-textarea id="paste-json" v-model="pasted" label="Or paste the recipe JSON" rows="3"/>
-              <fr-inline>
-                <fr-btn id="load-pasted" label="Load pasted JSON" variant="tonal" :disabled="!pasted.trim()" @click="loadPasted"/>
-              </fr-inline>
-              <fr-alert v-if="loadError" id="load-error" color="danger" size="small">{{ loadError }}</fr-alert>
-            </fr-stack>
-          </fr-card>
-
-          <fr-card title="Details" :heading-level="2">
+          <!-- A loaded file keeps its name: the check takes the recipe as that file, and
+               Download saves over it, even where the recipe's name gives another file -->
+          <fr-card title="Details" :subtitle="draft.fileName ? `Loaded from ${draft.fileName}` : undefined" :heading-level="2">
             <fr-stack>
               <fr-text-field id="recipe-id" v-model="draft.recipeId" label="Recipe id" readonly v-bind="feedback('recipe-id')"/>
               <fr-text-field id="recipe-name" v-model="draft.recipeName" label="Recipe name" v-bind="feedback('recipe-name')"/>
@@ -90,6 +77,7 @@
                   <fr-icon-btn
                       :id="`ingredient-${i}-delete`"
                       icon="mdi-delete"
+                      color="danger"
                       :label="`Delete ingredient ${i + 1}`"
                       @click="draft.ingredients.splice(i, 1)"
                   />
@@ -108,7 +96,7 @@
                   <fr-textarea :id="`step-${i}-text`" v-model="step.text" :label="`Step ${i + 1}`" rows="2" auto-grow v-bind="feedback(`step-${i}-text`)"/>
                 </fr-col>
                 <fr-col :cols="2" :md="1">
-                  <fr-icon-btn :id="`step-${i}-delete`" icon="mdi-delete" :label="`Delete step ${i + 1}`" @click="draft.steps.splice(i, 1)"/>
+                  <fr-icon-btn :id="`step-${i}-delete`" icon="mdi-delete" color="danger" :label="`Delete step ${i + 1}`" @click="draft.steps.splice(i, 1)"/>
                 </fr-col>
               </fr-row>
               <fr-inline>
@@ -151,7 +139,26 @@
         </fr-stack>
       </template>
     </fr-tabs>
+
+    <fr-dialog id="load-dialog" v-model="loadOpen" title="Load a recipe" closable>
+      <fr-stack>
+        <fr-text variant="body2" muted>Loading a recipe replaces what is in the form.</fr-text>
+        <fr-file-field
+            id="load-file"
+            v-model="file"
+            label="Recipe file"
+            accept=".json,application/json"
+            @update:model-value="loadFile"
+        />
+        <fr-textarea id="paste-json" v-model="pasted" label="Or paste the recipe JSON" rows="4"/>
+        <fr-alert v-if="loadError" id="load-error" color="danger" size="small">{{ loadError }}</fr-alert>
+      </fr-stack>
+      <template #actions>
+        <fr-btn id="load-pasted" label="Load pasted JSON" :disabled="!pasted.trim()" @click="loadPasted"/>
+      </template>
+    </fr-dialog>
   </fr-page>
+  </fr-field-defaults-provider>
 </template>
 
 <script>
@@ -161,6 +168,8 @@ import {
   FrCard,
   FrCodeBlock,
   FrCol,
+  FrDialog,
+  FrFieldDefaultsProvider,
   FrFileField,
   FrIconBtn,
   FrInline,
@@ -212,6 +221,8 @@ export default {
     FrCard,
     FrCodeBlock,
     FrCol,
+    FrDialog,
+    FrFieldDefaultsProvider,
     FrFileField,
     FrIconBtn,
     FrInline,
@@ -230,6 +241,7 @@ export default {
     return {
       draft: storedDraft(),
       tab: 'form',
+      loadOpen: false,
       file: null,
       pasted: '',
       loadError: '',
@@ -255,8 +267,9 @@ export default {
   },
 
   computed: {
+    /** The file the recipe was loaded from, or else the one its name gives. */
     fileName() {
-      return fileNameFor(this.draft.recipeName);
+      return this.draft.fileName || fileNameFor(this.draft.recipeName);
     },
 
     /** The first problem for each form field, by the field's id. */
@@ -312,16 +325,25 @@ export default {
       this.tab = 'form';
     },
 
-    loadRecipeText(text) {
+    openLoad() {
+      this.file = null;
+      this.pasted = '';
+      this.loadError = '';
+      this.loadOpen = true;
+    },
+
+    /** Loads a recipe file's text, from the file `fileName`, or pasted (''). Closes the dialog. */
+    loadRecipeText(text, fileName) {
       try {
-        this.draft = draftFromRecipe(parseRecipeJson(text));
-        this.loadError = '';
-        this.resetOutput();
-        return true;
+        this.draft = { ...draftFromRecipe(parseRecipeJson(text)), fileName };
       } catch (err) {
         this.loadError = err.message;
-        return false;
+        return;
       }
+      this.loadError = '';
+      this.resetOutput();
+      this.loadOpen = false;
+      this.tab = 'form';
     },
 
     async loadFile(file) {
@@ -329,13 +351,11 @@ export default {
       if (!chosen) {
         return;
       }
-      this.loadRecipeText(await chosen.text());
+      this.loadRecipeText(await chosen.text(), chosen.name);
     },
 
     loadPasted() {
-      if (this.loadRecipeText(this.pasted)) {
-        this.pasted = '';
-      }
+      this.loadRecipeText(this.pasted, '');
     },
 
     async check() {
@@ -343,7 +363,7 @@ export default {
       this.json = recipeToJson(recipe);
       this.checking = true;
       try {
-        this.result = await recipesApi.validateRecipe(recipe);
+        this.result = await recipesApi.validateRecipe(recipe, this.draft.fileName || undefined);
         this.checkError = '';
       } catch (err) {
         this.result = null;

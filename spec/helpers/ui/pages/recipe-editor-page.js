@@ -58,15 +58,22 @@ export function createRecipeEditorPage(world, driver) {
         },
 
         /**
-         * Pastes a recipe file written before the standards (amounts as text,
-         * steps numbered from 0) and loads it: `recipe` (the alias).
+         * Loads a recipe file written before the standards (amounts as text,
+         * steps numbered from 0) through the Load dialog: `recipe` (the alias),
+         * optional `as file` (a file name: choose the file under that name;
+         * without it, paste the JSON).
          */
         async loadOldRecipeFile(...args) {
-            const params = parseDslArgs(args, { recipe: alias() });
+            const params = parseDslArgs(args, { recipe: alias(), 'as file': optional() });
             const file = anOldRecipeFile();
+            const fileName = params['as file'];
 
-            await driver.loadPasted(file);
-            world.nameDraft(params.recipe, file);
+            if (fileName === undefined) {
+                await driver.loadPasted(file);
+            } else {
+                await driver.loadFile(file, fileName);
+            }
+            world.nameDraft(params.recipe, file, fileName);
         },
 
         /** Converts the form to JSON, which also checks it. No parameters. */
@@ -92,19 +99,20 @@ export function createRecipeEditorPage(world, driver) {
 
         /**
          * `recipe`: the JSON tab shows its file name and its file, with the
-         * numbers as numbers and the steps numbered from 1.
+         * numbers as numbers and the steps numbered from 1. The file name is
+         * the one it was loaded from, or else the one its name gives.
          */
         async checkJsonShows(...args) {
             const params = parseDslArgs(args, { recipe: alias() });
 
-            await driver.jsonShows(world.draftNamed(params.recipe));
+            await driver.jsonShows(world.draftNamed(params.recipe), world.loadedFileOf(params.recipe));
         },
 
         /** `recipe`: Download saves its file, under its file name. */
         async checkDownloads(...args) {
             const params = parseDslArgs(args, { recipe: alias() });
 
-            await driver.downloads(world.draftNamed(params.recipe));
+            await driver.downloads(world.draftNamed(params.recipe), world.loadedFileOf(params.recipe));
         },
 
         /** recipes-service found nothing wrong. No parameters. */

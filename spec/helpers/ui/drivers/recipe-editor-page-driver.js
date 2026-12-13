@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import {
     expectEqual,
     expectFocused,
+    expectHidden,
     expectText,
     expectThat,
     expectUrl,
@@ -57,6 +58,7 @@ const fieldText = value => (value === null || value === undefined ? '' : String(
 export function createRecipeEditorPageDriver(page) {
     const heading = page.getByRole('heading', { name: 'Recipe editor', level: 1 });
     const field = label => page.getByLabel(label, { exact: true });
+    const loadDialog = page.getByRole('dialog', { name: 'Load a recipe', exact: true });
     const ingredientRow = i => page.locator('.ingredient-row').nth(i);
     const tab = name => page.getByRole('tab', { name, exact: true });
     const button = name => page.getByRole('button', { name, exact: true });
@@ -128,9 +130,29 @@ export function createRecipeEditorPageDriver(page) {
         },
 
         async loadPasted(file) {
-            await field('Or paste the recipe JSON').fill(JSON.stringify(file));
-            await button('Load pasted JSON').click();
-            await expectValue(field('Recipe name'), file.recipeName, 'loading a pasted recipe file');
+            const what = 'loading a pasted recipe file';
+
+            await button('Load').click();
+            await expectVisible(loadDialog, `${what}, the Load dialog`);
+            await loadDialog.getByLabel('Or paste the recipe JSON', { exact: true }).fill(JSON.stringify(file));
+            await loadDialog.getByRole('button', { name: 'Load pasted JSON', exact: true }).click();
+            await expectHidden(loadDialog, `${what}, the Load dialog`);
+            await expectValue(field('Recipe name'), file.recipeName, what);
+        },
+
+        async loadFile(file, fileName) {
+            const what = `loading the recipe file ${fileName}`;
+
+            await button('Load').click();
+            await expectVisible(loadDialog, `${what}, the Load dialog`);
+            await loadDialog.getByLabel('Recipe file', { exact: true }).setInputFiles({
+                name: fileName,
+                mimeType: 'application/json',
+                buffer: Buffer.from(JSON.stringify(file)),
+            });
+            await expectHidden(loadDialog, `${what}, the Load dialog`);
+            await expectValue(field('Recipe name'), file.recipeName, what);
+            await expectText(page.getByText(`Loaded from ${fileName}`, { exact: true }), `Loaded from ${fileName}`, what);
         },
 
         async convertToJson() {
@@ -145,11 +167,11 @@ export function createRecipeEditorPageDriver(page) {
             await problems.getByRole('button', { name: path, exact: true }).click();
         },
 
-        async jsonShows(draft) {
+        async jsonShows(draft, loadedFile) {
             const what = `showing the JSON of "${draft.recipeName}"`;
             const { recipeId, ...file } = await shownFile(what);
 
-            await expectText(page.locator('#file-name'), fileNameFor(draft.recipeName), what);
+            await expectText(page.locator('#file-name'), loadedFile ?? fileNameFor(draft.recipeName), what);
             expectThat(UUID_V4.test(recipeId), 'a lowercase version 4 UUID as the recipeId', recipeId, what);
             if (draft.recipeId !== undefined) {
                 expectEqual(recipeId, draft.recipeId, `${what}, keeping its id`);
@@ -158,13 +180,13 @@ export function createRecipeEditorPageDriver(page) {
             expectEqual(file, expected, what);
         },
 
-        async downloads(draft) {
+        async downloads(draft, loadedFile) {
             const what = `downloading "${draft.recipeName}"`;
             const shown = await shownFile(what);
 
             const [download] = await Promise.all([page.waitForEvent('download'), button('Download').click()]);
 
-            expectEqual(download.suggestedFilename(), fileNameFor(draft.recipeName), `${what}, its file name`);
+            expectEqual(download.suggestedFilename(), loadedFile ?? fileNameFor(draft.recipeName), `${what}, its file name`);
             expectEqual(JSON.parse(await readFile(await download.path(), 'utf8')), shown, `${what}, its content`);
         },
 

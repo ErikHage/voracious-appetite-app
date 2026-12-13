@@ -1,4 +1,4 @@
-import { flushPromises } from '@vue/test-utils';
+import { DOMWrapper, flushPromises } from '@vue/test-utils';
 import { mountWithPlugins } from '../../../helpers/mount';
 import RecipeEditorPage from '@/components/views/RecipeEditorPage.vue';
 import recipesApi from '@/api/recipes-api';
@@ -32,10 +32,23 @@ function mountPage() {
 
 const inputValue = (wrapper, id) => wrapper.find(`#${id}`).element.value;
 
-async function loadPasted(wrapper, recipe) {
-    await wrapper.find('#paste-json').setValue(JSON.stringify(recipe));
-    await wrapper.find('#load-pasted').trigger('click');
+// The Load dialog is teleported to <body>, outside the wrapper
+const inDialog = selector => new DOMWrapper(document.querySelector(`#load-dialog ${selector}`));
+const dialogIsOpen = () => document.querySelector('.fr-dialog--open') !== null;
+
+async function openLoad(wrapper) {
+    await wrapper.find('#load-recipe').trigger('click');
+    await flushPromises();
 }
+
+async function pasteAndLoad(wrapper, text) {
+    await openLoad(wrapper);
+    await inDialog('#paste-json').setValue(text);
+    await inDialog('#load-pasted').trigger('click');
+    await flushPromises();
+}
+
+const loadPasted = (wrapper, recipe) => pasteAndLoad(wrapper, JSON.stringify(recipe));
 
 async function convert(wrapper) {
     await wrapper.find('#convert-to-json').trigger('click');
@@ -86,7 +99,21 @@ describe('RecipeEditorPage', () => {
         expect(inputValue(wrapper, 'recipe-name')).toBe('');
     });
 
-    it('loads pasted JSON into the form, with numbers as numbers', async () => {
+    it('loads a recipe from a dialog, opened between Clear and Check', async () => {
+        wrapper = mountPage();
+        const actions = wrapper.findAll('.fr-page__actions .fr-btn, #clear-draft, #load-recipe, #check-recipe')
+            .map(button => button.attributes('id'))
+            .filter(id => ['clear-draft', 'load-recipe', 'check-recipe'].includes(id));
+        expect([...new Set(actions)]).toEqual(['clear-draft', 'load-recipe', 'check-recipe']);
+        expect(wrapper.find('#paste-json').exists()).toBe(false);
+
+        await openLoad(wrapper);
+
+        expect(dialogIsOpen()).toBe(true);
+        expect(inDialog('#load-file').exists()).toBe(true);
+    });
+
+    it('loads pasted JSON into the form, with numbers as numbers, and closes the dialog', async () => {
         wrapper = mountPage();
 
         await loadPasted(wrapper, oldRecipe);
@@ -95,27 +122,43 @@ describe('RecipeEditorPage', () => {
         expect(inputValue(wrapper, 'recipe-name')).toBe('Alfredo Sauce');
         expect(inputValue(wrapper, 'keywords')).toBe('pasta, sauce');
         expect(inputValue(wrapper, 'ingredient-0-value')).toBe('0.25');
-        expect(inputValue(wrapper, 'paste-json')).toBe('');
+        expect(dialogIsOpen()).toBe(false);
     });
 
-    it('loads a chosen file into the form', async () => {
+    it('loads a chosen file into the form, and keeps its file name', async () => {
         wrapper = mountPage();
-        const file = new File([JSON.stringify(oldRecipe)], 'alfredo-sauce.json', { type: 'application/json' });
+        const file = new File([JSON.stringify({ ...oldRecipe, recipeName: 'Alfredo' })], 'alfredo-sauce.json',
+            { type: 'application/json' });
 
         await wrapper.vm.loadFile(file);
         await flushPromises();
 
-        expect(inputValue(wrapper, 'recipe-name')).toBe('Alfredo Sauce');
+        expect(inputValue(wrapper, 'recipe-name')).toBe('Alfredo');
+        expect(wrapper.text()).toContain('Loaded from alfredo-sauce.json');
     });
 
-    it('says what is wrong with pasted text that is not a recipe, and keeps the form', async () => {
+    it('checks a loaded file as that file, and downloads it under that name', async () => {
+        wrapper = mountPage();
+        const file = new File([JSON.stringify({ ...oldRecipe, recipeName: 'Alfredo' })], 'alfredo-sauce.json',
+            { type: 'application/json' });
+        await wrapper.vm.loadFile(file);
+
+        await convert(wrapper);
+
+        expect(recipesApi.validateRecipe).toHaveBeenCalledWith(expect.objectContaining({ recipeName: 'Alfredo' }),
+            'alfredo-sauce.json');
+        expect(wrapper.find('#file-name').text()).toBe('alfredo-sauce.json');
+        expect(shownJson(wrapper)).not.toHaveProperty('fileName');
+    });
+
+    it('says what is wrong with pasted text that is not a recipe, and keeps the form and the dialog', async () => {
         wrapper = mountPage();
         await wrapper.find('#recipe-name').setValue('Kept');
 
-        await wrapper.find('#paste-json').setValue('[1, 2]');
-        await wrapper.find('#load-pasted').trigger('click');
+        await pasteAndLoad(wrapper, '[1, 2]');
 
-        expect(wrapper.find('#load-error').text()).toBe('This JSON is not one recipe. A recipe file holds one object.');
+        expect(inDialog('#load-error').text()).toBe('This JSON is not one recipe. A recipe file holds one object.');
+        expect(dialogIsOpen()).toBe(true);
         expect(inputValue(wrapper, 'recipe-name')).toBe('Kept');
     });
 
@@ -128,7 +171,7 @@ describe('RecipeEditorPage', () => {
         const recipe = { ...oldRecipe, yield: { kind: 'servings', value: 6 } };
         recipe.ingredients = [{ name: 'Butter', quantity: { kind: 'cups', value: 0.25 }, notes: '' }];
         recipe.steps = [{ id: 1, text: 'Melt the butter.' }];
-        expect(recipesApi.validateRecipe).toHaveBeenCalledWith(recipe);
+        expect(recipesApi.validateRecipe).toHaveBeenCalledWith(recipe, undefined);
         expect(wrapper.find('#file-name').text()).toBe('alfredo-sauce.json');
         expect(shownJson(wrapper)).toEqual(recipe);
         expect(wrapper.find('#recipe-json').text()).toBe(JSON.stringify(recipe, null, 2));
@@ -216,6 +259,7 @@ describe('RecipeEditorPage', () => {
         await convert(wrapper);
 
         await wrapper.find('#clear-draft').trigger('click');
+        await flushPromises();
 
         expect(inputValue(wrapper, 'recipe-name')).toBe('');
         expect(inputValue(wrapper, 'recipe-id')).not.toBe(firstId);
@@ -261,5 +305,21 @@ describe('RecipeEditorPage', () => {
 
         expect(wrapper.find('#file-name').text()).toBe('Give the recipe a name to name its file');
         expect(wrapper.find('#download-json').attributes('disabled')).toBeDefined();
+    });
+
+    it('shows the delete buttons in the danger colour', () => {
+        wrapper = mountPage();
+
+        // Vuetify's name for the danger colour is error
+        expect(wrapper.find('#ingredient-0-delete').classes()).toContain('text-error');
+        expect(wrapper.find('#step-0-delete').classes()).toContain('text-error');
+    });
+
+    it('puts every label inside its field', () => {
+        wrapper = mountPage();
+
+        // A label above the field sits outside Vuetify's .v-field box
+        expect(wrapper.find('#recipe-name-box .v-field').text()).toContain('Recipe name');
+        expect(wrapper.find('#ingredient-0-kind-box .v-field').text()).toContain('Unit');
     });
 });

@@ -14,6 +14,7 @@ export function createWorld(page) {
     const recipesByAlias = new Map();
     const unscaledYieldsByAlias = new Map();
     const draftsByAlias = new Map();
+    const fileNamesByAlias = new Map();
 
     return {
         /** So a page object can be handed the driver it drives. */
@@ -52,11 +53,20 @@ export function createWorld(page) {
         },
 
         /** A recipe typed or loaded into the Recipe editor, as its file should come out. */
-        nameDraft(alias, draft) {
+        /** `fileName`, when given, is the file the draft was loaded from. */
+        nameDraft(alias, draft, fileName = undefined) {
             if (draftsByAlias.has(alias)) {
                 throw new Error(`a draft called "${alias}" is already in this test -- give the second one another name`);
             }
             draftsByAlias.set(alias, draft);
+            if (fileName !== undefined) {
+                fileNamesByAlias.set(alias, fileName);
+            }
+        },
+
+        /** The file a draft was loaded from, or undefined when it was not loaded from a file. */
+        loadedFileOf(alias) {
+            return fileNamesByAlias.get(alias);
         },
 
         draftNamed(alias) {
@@ -77,6 +87,7 @@ export function createWorld(page) {
             recipesByAlias.clear();
             unscaledYieldsByAlias.clear();
             draftsByAlias.clear();
+            fileNamesByAlias.clear();
         },
     };
 }

@@ -17,6 +17,11 @@ export async function expectVisible(locator, what) {
     await expect(locator, failureMessage(what, `${locator} to be visible`)).toBeVisible();
 }
 
+/** Waits until the locator matches nothing visible, as a closed dialog. */
+export async function expectHidden(locator, what) {
+    await expect(locator, failureMessage(what, `${locator} to be hidden`)).toBeHidden();
+}
+
 /** Waits until the locator matches at least one visible element. */
 export async function expectNotEmpty(locator, what) {
     await expect(locator.first(), failureMessage(what, `at least one ${locator}`)).toBeVisible();

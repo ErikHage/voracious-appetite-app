@@ -27,10 +27,14 @@ async function getRecipeById(recipeId, scale) {
     }
 }
 
-// `{ valid, problems }`: what breaks my-recipes' standards. The service saves nothing
-async function validateRecipe(recipe) {
+// `{ valid, problems }`: what breaks my-recipes' standards. `filename` is the
+// file the recipe was loaded from, if any. The service saves nothing
+async function validateRecipe(recipe, filename) {
     try {
-        const response = await axios.post(`${recipeServiceBaseUrl.v0}/recipes/validate`, recipe);
+        const url = `${recipeServiceBaseUrl.v0}/recipes/validate`;
+        const response = filename === undefined
+            ? await axios.post(url, recipe)
+            : await axios.post(url, recipe, { params: { filename } });
         return response.data;
     } catch (err) {
         console.log('Error validating a recipe');

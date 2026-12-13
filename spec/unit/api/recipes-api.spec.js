@@ -72,6 +72,16 @@ describe('recipes-api', () => {
             expect(axios.post).toHaveBeenCalledWith(`${baseUrl}/recipes/validate`, recipe);
         });
 
+        it('sends the file the recipe was loaded from', async () => {
+            const recipe = { recipeName: 'Applesauce' };
+            vi.spyOn(axios, 'post').mockResolvedValue({ data: { valid: true, problems: [] } });
+
+            await recipesApi.validateRecipe(recipe, 'apple-sauce.json');
+
+            expect(axios.post).toHaveBeenCalledWith(`${baseUrl}/recipes/validate`, recipe,
+                { params: { filename: 'apple-sauce.json' } });
+        });
+
         it('throws an ApiError carrying the response status', async () => {
             vi.spyOn(axios, 'post').mockRejectedValue(
                 new AxiosError('Bad Request', 'ERR_BAD_REQUEST', {}, {}, { status: 400, data: null }));

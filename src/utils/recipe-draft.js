@@ -27,9 +27,13 @@ export function emptyStep() {
     return { text: '' };
 }
 
-/** A new recipe: a new id, and one empty ingredient and step to start from. */
+/**
+ * A new recipe: a new id, and one empty ingredient and step to start from.
+ * `fileName` is the file a recipe was loaded from, and empty for a new one.
+ */
 export function emptyDraft() {
     return {
+        fileName: '',
         recipeId: crypto.randomUUID(),
         recipeName: '',
         prep: { value: '', kind: 'minutes' },

@@ -38,6 +38,16 @@ test.describe('Recipe editor', () => {
         await recipeEditorPage.checkJsonShows('recipe: flounder');
     });
 
+    test('keeps the name of a loaded file, though the recipe name gives another', async ({ recipeEditorPage }) => {
+        await recipeEditorPage.open();
+        await recipeEditorPage.loadOldRecipeFile('recipe: flounder', 'as file: flounder-old.json');
+
+        await recipeEditorPage.convertToJson();
+
+        await recipeEditorPage.checkJsonShows('recipe: flounder');
+        await recipeEditorPage.checkDownloads('recipe: flounder');
+    });
+
     test('reports a broken rule, and goes to its field', async ({ recipeEditorPage }) => {
         await recipeEditorPage.open();
         await recipeEditorPage.fillIn('recipe: fries', 'flaw: no yield');
