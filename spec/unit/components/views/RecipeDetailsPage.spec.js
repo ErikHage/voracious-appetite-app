@@ -36,6 +36,8 @@ async function mountPage(selectedRecipe, state = {}) {
 }
 
 describe('RecipeDetailsPage', () => {
+    beforeEach(() => sessionStorage.clear());
+
     it('loads the recipe from the route id on mount', async () => {
         const { store } = await mountPage(null);
 
@@ -98,6 +100,50 @@ describe('RecipeDetailsPage', () => {
         expect(print).toHaveBeenCalledOnce();
         expect(wrapper.findComponent({ name: 'RecipeSheet' }).props()).toEqual({ recipe, scale: 2 });
         print.mockRestore();
+    });
+
+    describe('ticks', () => {
+        const ticked = wrapper => ({
+            ingredients: wrapper.findComponent({ name: 'IngredientsList' }).props('ticked'),
+            steps: wrapper.findComponent({ name: 'PreparationStepsList' }).props('ticked'),
+        });
+        const clearButton = wrapper => wrapper.findAll('button').find(button => button.text() === 'Clear ticks');
+        const tickBoth = async (wrapper) => {
+            wrapper.findComponent({ name: 'IngredientsList' }).vm.$emit('update:ticked', [0]);
+            wrapper.findComponent({ name: 'PreparationStepsList' }).vm.$emit('update:ticked', [0]);
+            await flushPromises();
+        };
+
+        it('are there again when the page is opened again', async () => {
+            const { wrapper } = await mountPage(recipe);
+            await tickBoth(wrapper);
+            wrapper.unmount();
+
+            const { wrapper: reopened } = await mountPage(recipe);
+
+            expect(ticked(reopened)).toEqual({ ingredients: [0], steps: [0] });
+        });
+
+        it('are cleared by one button, shown only while there are some', async () => {
+            const { wrapper } = await mountPage(recipe);
+            expect(clearButton(wrapper)).toBeUndefined();
+            await tickBoth(wrapper);
+
+            await clearButton(wrapper).trigger('click');
+
+            expect(ticked(wrapper)).toEqual({ ingredients: [], steps: [] });
+            expect(clearButton(wrapper)).toBeUndefined();
+        });
+
+        it('do not follow the reader to another recipe', async () => {
+            const { wrapper, router } = await mountPage(recipe);
+            await tickBoth(wrapper);
+
+            await router.push('/recipes/43');
+            await flushPromises();
+
+            expect(ticked(wrapper)).toEqual({ ingredients: [], steps: [] });
+        });
     });
 
     describe('scaling', () => {

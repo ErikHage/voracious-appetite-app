@@ -7,3 +7,6 @@ export const recipeServiceBaseUrl = {
 export const recipeFilterStorageKey = 'voracious-appetite.recipeFilter';
 
 export const recipeDraftStorageKey = 'voracious-appetite.recipeDraft';
+
+// One entry per recipe: this, a dot, and the recipe's id
+export const recipeTicksStorageKey = 'voracious-appetite.recipeTicks';

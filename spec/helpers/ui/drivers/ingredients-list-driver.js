@@ -1,9 +1,11 @@
 import { expectEach, expectNotEmpty } from './assertions';
 import { cardTitled, rowTexts } from './cards';
+import { createTicks } from './ticks';
 
 /** The "Ingredients" card on a recipe's page, as Playwright sees it. */
 export function createIngredientsListDriver(page) {
     const card = cardTitled(page, 'Ingredients');
+    const ticks = createTicks(card.getByRole('checkbox'), card.locator('.name-col label'));
 
     return {
         async listsIngredients() {
@@ -13,11 +15,23 @@ export function createIngredientsListDriver(page) {
             await expectNotEmpty(card.getByRole('row'), what);
             const rows = await rowTexts(card);
 
-            // A quantity, then a name (with any notes after it). The unit can
+            // A tick box, a quantity, then a name (with any notes after it). The unit can
             // be blank, but the amount can't
-            expectEach(rows, row => row.length === 2, 'a quantity and a name', what);
-            expectEach(rows, ([quantity]) => /^\S/.test(quantity), 'led by an amount', what);
-            expectEach(rows, ([, name]) => name !== '', 'named', what);
+            expectEach(rows, row => row.length === 3, 'a tick box, a quantity and a name', what);
+            expectEach(rows, ([, quantity]) => /^\S/.test(quantity), 'led by an amount', what);
+            expectEach(rows, ([, , name]) => name !== '', 'named', what);
+        },
+
+        async tick(position) {
+            await ticks.tick(position, `ticking off ingredient ${position}`);
+        },
+
+        async areTicked(positions) {
+            await ticks.areTicked(positions, 'the ingredients ticked off');
+        },
+
+        async clearTicks() {
+            await card.getByRole('button', { name: 'Clear ticks', exact: true }).click();
         },
     };
 }

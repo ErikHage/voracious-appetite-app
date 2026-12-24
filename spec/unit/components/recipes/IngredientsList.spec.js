@@ -31,4 +31,26 @@ describe('IngredientsList', () => {
 
         expect(wrapper.findAll('tbody tr').map(row => row.text())).toEqual(['No ingredients']);
     });
+
+    it('reports what is ticked, and marks it', async () => {
+        const wrapper = mountWithPlugins(IngredientsList, {
+            props: {
+                ingredients: [
+                    { name: 'flour', quantity: { value: 2, kind: 'cup' } },
+                    { name: 'eggs', quantity: { value: 3, kind: '' } },
+                ],
+                ticked: [1],
+            },
+        });
+
+        const boxes = wrapper.findAll('input[type="checkbox"]');
+        expect(boxes.map(box => box.element.checked)).toEqual([false, true]);
+        expect(wrapper.findAll('.name-col label').map(label => label.classes('text-decoration-line-through'))).toEqual([false, true]);
+        // The text is the box's label, so a tap on it ticks the box
+        expect(wrapper.findAll('.name-col label').map(label => label.attributes('for'))).toEqual(boxes.map(box => box.attributes('id')));
+
+        await boxes[0].setValue(true);
+
+        expect(wrapper.emitted('update:ticked')).toEqual([[[1, 0]]]);
+    });
 });

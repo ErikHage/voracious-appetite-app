@@ -16,3 +16,11 @@ export const screen = () => optional().allowedValues('desktop', 'phone').withDef
 
 /** A scale the recipe page offers, `1 | 2 | 3`. A typo fails at parse time. */
 export const scaleFactor = () => required().allowedValues('1', '2', '3');
+
+/** An item's place in a list, counting from 1. */
+export const position = () => required().allowedValues('1', '2', '3');
+
+/** Places in a list, counting from 1, as `1` or `1, 2`, or `none`. `positionsIn` reads it. */
+export const positions = () => required();
+
+export const positionsIn = text => (text === 'none' ? [] : text.split(',').map(Number));

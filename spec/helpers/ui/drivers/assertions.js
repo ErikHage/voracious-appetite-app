@@ -65,6 +65,12 @@ export async function expectFocused(locator, what) {
     await expect(locator, failureMessage(what, `${locator} to have the focus`)).toBeFocused();
 }
 
+/** For a checkbox: ticked, or not. */
+export async function expectChecked(locator, checked, what) {
+    await expect(locator, failureMessage(what, `${locator} to be ${checked ? 'ticked' : 'unticked'}`))
+        .toBeChecked({ checked });
+}
+
 export async function expectCount(locator, count, what) {
     await expect(locator, failureMessage(what, `${locator} to match ${count} element(s)`)).toHaveCount(count);
 }

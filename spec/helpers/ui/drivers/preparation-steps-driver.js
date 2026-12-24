@@ -1,10 +1,12 @@
 import { expectCount, expectEach, expectNotEmpty } from './assertions';
 import { cardTitled } from './cards';
+import { createTicks } from './ticks';
 
 /** The "Steps" card on a recipe's page, as Playwright sees it. */
 export function createPreparationStepsDriver(page) {
     const card = cardTitled(page, 'Steps');
     const steps = card.getByRole('listitem');
+    const ticks = createTicks(card.getByRole('checkbox'), steps.locator('label'));
 
     return {
         async numbersSteps() {
@@ -17,6 +19,14 @@ export function createPreparationStepsDriver(page) {
             // Numbered means an ordered list; the browser draws the numbers
             await expectCount(card.locator('ol > li'), texts.length, what);
             expectEach(texts, text => text !== '', 'worded', what);
+        },
+
+        async tick(position) {
+            await ticks.tick(position, `ticking off step ${position}`);
+        },
+
+        async areTicked(positions) {
+            await ticks.areTicked(positions, 'the steps ticked off');
         },
     };
 }

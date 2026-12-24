@@ -42,11 +42,20 @@
         </fr-col>
         <fr-col cols="12" md="8">
           <IngredientsList
-              :ingredients="selectedRecipe.ingredients"/>
+              :ingredients="selectedRecipe.ingredients"
+              :ticked="ticks.ingredients"
+              @update:ticked="tick({ ingredients: $event })">
+            <!-- Clears the steps too: one button to start the recipe over -->
+            <template v-if="hasTicks" #header-end>
+              <fr-btn variant="text" size="small" @click="tick({ ingredients: [], steps: [] })">Clear ticks</fr-btn>
+            </template>
+          </IngredientsList>
         </fr-col>
         <fr-col cols="12">
           <PreparationStepsList
-              :steps="selectedRecipe.steps"/>
+              :steps="selectedRecipe.steps"
+              :ticked="ticks.steps"
+              @update:ticked="tick({ steps: $event })"/>
         </fr-col>
       </fr-row>
       <RecipeSheet :recipe="selectedRecipe" :scale="selectedRecipeScale"/>
@@ -73,6 +82,7 @@ import {
   FrText,
 } from "@feral-auth/vue-components";
 import {useCommonStore} from "@/store";
+import {loadTicks, saveTicks} from "@/utils/recipe-ticks";
 import TimeAndYield from "@/components/recipes/TimeAndYield.vue";
 import IngredientsList from "@/components/recipes/IngredientsList.vue";
 import NutritionInfo from "@/components/recipes/NutritionInfo.vue";
@@ -104,6 +114,8 @@ export default {
       // The scale chosen in the select. The store holds the scale shown
       scale: 1,
       scales: [1, 2, 3],
+      // What has been ticked off while cooking, kept for this visit
+      ticks: loadTicks(this.$route.params.recipeId),
     };
   },
 
@@ -123,6 +135,10 @@ export default {
       return '';
     },
 
+    hasTicks() {
+      return this.ticks.ingredients.length > 0 || this.ticks.steps.length > 0;
+    },
+
     errorMessage() {
       return this.selectedRecipeError === 'not-found'
           ? 'Recipe not found'
@@ -135,6 +151,11 @@ export default {
       'loadSelectedRecipe',
       'scaleSelectedRecipe',
     ]),
+
+    tick(changed) {
+      this.ticks = { ...this.ticks, ...changed };
+      saveTicks(this.$route.params.recipeId, this.ticks);
+    },
 
     // RecipeSheet is what prints
     printRecipe() {
@@ -156,6 +177,7 @@ export default {
     '$route.params.recipeId'(recipeId) {
       if (recipeId) {
         this.scale = 1;
+        this.ticks = loadTicks(recipeId);
         this.loadSelectedRecipe(recipeId);
       }
     },
