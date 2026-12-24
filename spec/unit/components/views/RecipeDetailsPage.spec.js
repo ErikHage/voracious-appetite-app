@@ -102,6 +102,32 @@ describe('RecipeDetailsPage', () => {
         print.mockRestore();
     });
 
+    describe('cook mode', () => {
+        const cookMode = wrapper => wrapper.findComponent({ name: 'CookMode' });
+        const cookButton = wrapper => wrapper.findAll('button').find(button => button.text() === 'Cook');
+
+        it('opens from the Cook button, and shares its ticks with the page', async () => {
+            const { wrapper } = await mountPage(recipe);
+            expect(cookMode(wrapper).props('modelValue')).toBe(false);
+
+            await cookButton(wrapper).trigger('click');
+            expect(cookMode(wrapper).props('modelValue')).toBe(true);
+            cookMode(wrapper).vm.$emit('update:tickedSteps', [0]);
+            cookMode(wrapper).vm.$emit('update:tickedIngredients', [0]);
+            await flushPromises();
+
+            expect(wrapper.findComponent({ name: 'PreparationStepsList' }).props('ticked')).toEqual([0]);
+            expect(wrapper.findComponent({ name: 'IngredientsList' }).props('ticked')).toEqual([0]);
+            wrapper.unmount();
+        });
+
+        it('is not offered for a recipe with no steps', async () => {
+            const { wrapper } = await mountPage({ ...recipe, steps: [] });
+
+            expect(cookButton(wrapper)).toBeUndefined();
+        });
+    });
+
     describe('ticks', () => {
         const ticked = wrapper => ({
             ingredients: wrapper.findComponent({ name: 'IngredientsList' }).props('ticked'),

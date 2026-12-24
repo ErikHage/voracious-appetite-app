@@ -3,6 +3,7 @@ import { parseDslArgs } from '@feral-auth/ts-simple-dsl';
 import { alias, scaleFactor } from '../params';
 import { createCommandPalette } from '../components/command-palette';
 import { createBreadcrumbs } from '../components/breadcrumbs';
+import { createCookMode } from '../components/cook-mode';
 import { createNav } from '../components/nav';
 import { createIngredientsList } from '../components/ingredients-list';
 import { createNutritionInfo } from '../components/nutrition-info';
@@ -27,6 +28,7 @@ export function createRecipeDetailsPage(world, driver) {
         nutrition: createNutritionInfo(world, drivers.nutritionInfo),
         ingredients: createIngredientsList(world, drivers.ingredientsList),
         steps: createPreparationSteps(world, drivers.preparationSteps),
+        cookMode: createCookMode(world, drivers.cookMode),
         sheet: createPrintedSheet(world, drivers.printedSheet),
 
         /** `recipe`: the page shows that recipe. */

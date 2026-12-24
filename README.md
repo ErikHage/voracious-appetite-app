@@ -13,6 +13,13 @@ Run these from Git Bash. `recipes-service` must be checked out next to this proj
 
 The app is served at http://localhost:5175/apps/voracious-appetite/. Logs are written to `.run/`.
 
+## A recipe's page
+
+- **Scale** shows the recipe at 1×, 2× or 3×.
+- **Print** prints a one-page sheet: the name, times, yield, ingredients and steps, at the scale shown. The browser's own print command gives the same sheet.
+- **Ticks** on the ingredients and steps last until the browser tab is closed, or **Clear ticks**.
+- **Cook** opens cook mode: one step at a time in large text, with the ingredients, and the screen kept awake. **Next**, or the right arrow key, ticks the step off. It opens again at the first step not ticked.
+
 ## Recipe editor
 
 The **Recipe editor** page (`/recipe-editor`, in the drawer) writes the recipe JSON files in the `my-recipes` repo. Fill in the form, or use **Load** to open a recipe file or paste its JSON. A recipe loaded from a file keeps that file name, for the check and for Download, even when its name gives another. **Convert to JSON** builds the file and checks it at recipes-service's `POST /recipes/validate` against `my-recipes/STANDARDS.md`. Copy or download the file, then commit it to `my-recipes` yourself: the page saves nothing. The form keeps its draft in the browser's `localStorage` until **Clear**.

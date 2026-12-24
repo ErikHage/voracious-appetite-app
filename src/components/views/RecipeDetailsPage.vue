@@ -8,17 +8,23 @@
          while that load runs. The button lines up with the field, under
          the field's label -->
     <template v-if="selectedRecipe" #actions>
+      <!-- Two groups, so that a phone wraps between them, not inside one -->
       <fr-inline align="end" justify="end" wrap>
-        <fr-btn color="neutral" icon="mdi-printer" field-height @click="printRecipe">Print</fr-btn>
-        <fr-select
-            v-model="scale"
-            label="Scale"
-            :options="scales"
-            width="7rem"
-        />
-        <fr-btn field-height :loading="scalingStatus === 'loading'" @click="scaleRecipe">
-          Scale
-        </fr-btn>
+        <fr-inline align="end">
+          <fr-btn v-if="selectedRecipe.steps.length > 0" icon="mdi-chef-hat" @click="cooking = true">Cook</fr-btn>
+          <fr-btn color="neutral" icon="mdi-printer" @click="printRecipe">Print</fr-btn>
+        </fr-inline>
+        <fr-inline align="end">
+          <fr-select
+              v-model="scale"
+              label="Scale"
+              :options="scales"
+              width="7rem"
+          />
+          <fr-btn field-height :loading="scalingStatus === 'loading'" @click="scaleRecipe">
+            Scale
+          </fr-btn>
+        </fr-inline>
       </fr-inline>
     </template>
     <template v-if="selectedRecipe">
@@ -58,6 +64,13 @@
               @update:ticked="tick({ steps: $event })"/>
         </fr-col>
       </fr-row>
+      <CookMode
+          v-model="cooking"
+          :recipe="selectedRecipe"
+          :ticked-ingredients="ticks.ingredients"
+          :ticked-steps="ticks.steps"
+          @update:ticked-ingredients="tick({ ingredients: $event })"
+          @update:ticked-steps="tick({ steps: $event })"/>
       <RecipeSheet :recipe="selectedRecipe" :scale="selectedRecipeScale"/>
     </template>
     <!-- Stays until a load succeeds -->
@@ -83,6 +96,7 @@ import {
 } from "@feral-auth/vue-components";
 import {useCommonStore} from "@/store";
 import {loadTicks, saveTicks} from "@/utils/recipe-ticks";
+import CookMode from "@/components/recipes/CookMode.vue";
 import TimeAndYield from "@/components/recipes/TimeAndYield.vue";
 import IngredientsList from "@/components/recipes/IngredientsList.vue";
 import NutritionInfo from "@/components/recipes/NutritionInfo.vue";
@@ -93,6 +107,7 @@ export default {
   name: 'RecipeDetailsPage',
 
   components: {
+    CookMode,
     FrAlert,
     FrBtn,
     FrCol,
@@ -114,6 +129,8 @@ export default {
       // The scale chosen in the select. The store holds the scale shown
       scale: 1,
       scales: [1, 2, 3],
+      // Whether cook mode is open
+      cooking: false,
       // What has been ticked off while cooking, kept for this visit
       ticks: loadTicks(this.$route.params.recipeId),
     };
@@ -177,6 +194,7 @@ export default {
     '$route.params.recipeId'(recipeId) {
       if (recipeId) {
         this.scale = 1;
+        this.cooking = false;
         this.ticks = loadTicks(recipeId);
         this.loadSelectedRecipe(recipeId);
       }

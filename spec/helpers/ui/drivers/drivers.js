@@ -1,5 +1,6 @@
 import { createCommandPaletteDriver } from './command-palette-driver';
 import { createBreadcrumbsDriver } from './breadcrumbs-driver';
+import { createCookModeDriver } from './cook-mode-driver';
 import { createDashboardPageDriver } from './dashboard-page-driver';
 import { createIngredientsListDriver } from './ingredients-list-driver';
 import { createNavDriver } from './nav-driver';
@@ -17,6 +18,7 @@ export function createDrivers(page) {
     return {
         commandPalette: createCommandPaletteDriver(page),
         breadcrumbs: createBreadcrumbsDriver(page),
+        cookMode: createCookModeDriver(page),
         dashboardPage: createDashboardPageDriver(page),
         ingredientsList: createIngredientsListDriver(page),
         nav: createNavDriver(page),
