@@ -1,6 +1,6 @@
 import { parseDslArgs } from '@feral-auth/ts-simple-dsl';
 
-import { position, positions, positionsIn } from '../params';
+import { alias, position, positions, positionsIn } from '../params';
 
 /**
  * The "Steps" card, in words. A component of a recipe's page,
@@ -13,6 +13,13 @@ export function createPreparationSteps(world, driver) {
             parseDslArgs(args, {});
 
             await driver.numbersSteps();
+        },
+
+        /** `recipe`: every step reads as the service wrote it at the scale last chosen. */
+        async checkScaled(...args) {
+            const params = parseDslArgs(args, { recipe: alias() });
+
+            await driver.showsScaled(world.recipeNamed(params.recipe), world.scalingOf(params.recipe).scaledSteps);
         },
 
         /** `position` (1, 2 or 3): ticks off the step there, by its text. */

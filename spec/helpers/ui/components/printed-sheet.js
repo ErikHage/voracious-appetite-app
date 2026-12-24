@@ -22,12 +22,12 @@ export function createPrintedSheet(world, driver) {
             await driver.printsOnly(world.recipeNamed(params.recipe));
         },
 
-        /** `recipe`, `at` (2 or 3): the sheet has the scaled yield, and names the scale. */
+        /** `recipe`, `at` (2 or 3): the sheet has the scaled yield and steps, and names the scale. */
         async checkPrintsScaled(...args) {
             const params = parseDslArgs(args, { recipe: alias(), at: scaleFactor() });
 
             await driver.printsScaled(world.recipeNamed(params.recipe), Number(params.at),
-                world.unscaledYieldOf(params.recipe));
+                world.scalingOf(params.recipe));
         },
     };
 }

@@ -12,7 +12,7 @@ import { createDrivers } from './drivers/drivers';
  */
 export function createWorld(page) {
     const recipesByAlias = new Map();
-    const unscaledYieldsByAlias = new Map();
+    const scalingsByAlias = new Map();
     const draftsByAlias = new Map();
     const fileNamesByAlias = new Map();
 
@@ -37,19 +37,23 @@ export function createWorld(page) {
             return recipe;
         },
 
-        /** The yield a recipe showed before it was scaled, as `{ value, kind }`. */
-        noteUnscaledYield(alias, yieldShown) {
-            unscaledYieldsByAlias.set(alias, yieldShown);
+        /**
+         * How a recipe was last scaled: `unscaledYield`, what it showed before
+         * as `{ value, kind }`, and `scaledSteps`, the step texts the service
+         * sent at the new scale.
+         */
+        noteScaling(alias, scaling) {
+            scalingsByAlias.set(alias, scaling);
         },
 
-        unscaledYieldOf(alias) {
-            const yieldShown = unscaledYieldsByAlias.get(alias);
+        scalingOf(alias) {
+            const scaling = scalingsByAlias.get(alias);
 
-            if (yieldShown === undefined) {
+            if (scaling === undefined) {
                 throw new Error(`recipe "${alias}" was not scaled in this test -- scale it first with recipeDetailsPage.scale('recipe: ${alias}', 'by: ...')`);
             }
 
-            return yieldShown;
+            return scaling;
         },
 
         /** A recipe typed or loaded into the Recipe editor, as its file should come out. */
@@ -85,7 +89,7 @@ export function createWorld(page) {
          */
         async cleanup() {
             recipesByAlias.clear();
-            unscaledYieldsByAlias.clear();
+            scalingsByAlias.clear();
             draftsByAlias.clear();
             fileNamesByAlias.clear();
         },

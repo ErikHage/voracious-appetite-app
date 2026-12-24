@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 
-import { expectText, expectThat, expectTitle, expectUrl, expectVisible } from './assertions';
+import { expectNotEmpty, expectText, expectThat, expectTitle, expectUrl, expectVisible } from './assertions';
 import { cardTitled } from './cards';
 import { openOn, urlOf } from './screens';
 import { recipesServiceUrl } from '../setup/config';
@@ -32,6 +32,8 @@ export function createRecipeDetailsPageDriver(page) {
     const scaleButton = main.getByRole('button', { name: 'Scale', exact: true });
     const yieldCell = cardTitled(page, 'Time and Yield').getByRole('row')
         .filter({ hasText: /^\s*Yield/ }).locator('td');
+
+    const steps = cardTitled(page, 'Steps').locator('ol > li');
 
     // The yield as `{ value, kind }`, read once the card shows it
     async function shownYield(what) {
@@ -102,15 +104,17 @@ export function createRecipeDetailsPageDriver(page) {
 
         /**
          * Scales the shown recipe `by` 1, 2 or 3 with the page's own
-         * controls, and returns once the service answered. Returns the yield
-         * shown before, as `{ value, kind }`, for `showsScaled` to compare
-         * against.
+         * controls, and returns once the service answered. Returns what later
+         * checks compare against: `unscaledYield`, the yield shown before, as
+         * `{ value, kind }`, and `scaledSteps`, the step texts it answered.
          */
         async scaleBy(recipe, by) {
             const what = `scaling recipe "${recipe.name}" by ${by}`;
 
             await expectText(heading, recipe.name, what);
-            const before = await shownYield(what);
+            const unscaledYield = await shownYield(what);
+            await expectNotEmpty(steps, what);
+            const unscaledSteps = (await steps.allTextContents()).map(text => text.trim());
             const id = new URL(page.url()).pathname.split('/').pop();
             // The service's URL exactly, with the scale the app must send
             const scaledUrl = `${recipesServiceUrl}/recipes/${id}?scale=${by}`;
@@ -124,7 +128,13 @@ export function createRecipeDetailsPageDriver(page) {
             expectThat(response !== null, `the app to call ${scaledUrl}`, 'no such call in 10 seconds', what);
             expectThat(response.status() === 200, 'recipes-service to answer 200', `it answered ${response.status()}`, what);
 
-            return before;
+            const scaledSteps = (await response.json()).steps.map(({ text }) => text);
+            // The control: with the same texts at every scale, a page that
+            // still showed the old ones would pass the checks that follow
+            expectThat(by === 1 || scaledSteps.join('\n') !== unscaledSteps.join('\n'),
+                'recipes-service to answer other step amounts than those shown', 'the same texts', what);
+
+            return { unscaledYield, scaledSteps };
         },
 
         /**

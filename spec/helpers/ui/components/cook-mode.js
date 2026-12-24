@@ -1,6 +1,6 @@
 import { parseDslArgs, required } from '@feral-auth/ts-simple-dsl';
 
-import { position } from '../params';
+import { alias, position } from '../params';
 
 /**
  * Cook mode, in words: a recipe one step at a time, over its page. A
@@ -38,6 +38,16 @@ export function createCookMode(world, driver) {
             const params = parseDslArgs(args, { position: position() });
 
             await driver.showsStep(Number(params.position));
+        },
+
+        /**
+         * `recipe`: goes through it from the first step to the last, and each
+         * reads as the service wrote it at the scale last chosen.
+         */
+        async checkShowsEveryStepScaled(...args) {
+            const params = parseDslArgs(args, { recipe: alias() });
+
+            await driver.showsEveryStepScaled(world.recipeNamed(params.recipe), world.scalingOf(params.recipe).scaledSteps);
         },
     };
 }

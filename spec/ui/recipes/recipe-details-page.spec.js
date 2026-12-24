@@ -38,6 +38,7 @@ test.describe('Recipe details page', () => {
 
         await recipeDetailsPage.checkScaled('recipe: chosen', 'by: 3');
         await recipeDetailsPage.ingredients.checkListsIngredients();
+        await recipeDetailsPage.steps.checkScaled('recipe: chosen');
     });
 
     test('shows the same recipe after a reload', async ({ recipesPage, recipeDetailsPage }) => {

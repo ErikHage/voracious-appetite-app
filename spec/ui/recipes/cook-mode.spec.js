@@ -22,6 +22,16 @@ test.describe('Cook mode', () => {
         await recipeDetailsPage.cookMode.checkShowsStep('position: 2');
     });
 
+    test('shows the steps at the scale chosen', async ({ recipeDetailsPage }) => {
+        await recipeDetailsPage.cookMode.close();
+        await recipeDetailsPage.scale('recipe: chosen', 'by: 2');
+        await recipeDetailsPage.checkScaled('recipe: chosen', 'by: 2');
+
+        await recipeDetailsPage.cookMode.open();
+
+        await recipeDetailsPage.cookMode.checkShowsEveryStepScaled('recipe: chosen');
+    });
+
     test('ticks off the steps done, and carries on from there', async ({ recipeDetailsPage }) => {
         await recipeDetailsPage.cookMode.goToNextStep('with: button');
         await recipeDetailsPage.cookMode.close();

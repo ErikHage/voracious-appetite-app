@@ -26,6 +26,19 @@ export function createCookModeDriver(page) {
             await expectHidden(dialog, 'closing cook mode');
         },
 
+        /** From the first step, pressing Next. `scaledSteps` are the texts the service sent at the new scale. */
+        async showsEveryStepScaled(recipe, scaledSteps) {
+            for (const [index, text] of scaledSteps.entries()) {
+                const what = `showing step ${index + 1} of recipe "${recipe.name}" scaled, in cook mode`;
+
+                if (index > 0) {
+                    await this.pressNext();
+                }
+                await expectVisible(dialog.getByText(`Step ${index + 1} of ${scaledSteps.length}`, { exact: true }), what);
+                await expectText(dialog.locator('.cook-mode-step'), text, what);
+            }
+        },
+
         async showsStep(position) {
             const what = `showing step ${position} in cook mode`;
             const text = (await steps.nth(position - 1).textContent()).trim();

@@ -1,4 +1,4 @@
-import { expectEach, expectHidden, expectText, expectThat, expectVisible } from './assertions';
+import { expectEach, expectHidden, expectText, expectTexts, expectThat, expectVisible } from './assertions';
 
 /** The sheet a recipe's page prints, as Playwright sees it. It has no role on screen, where it is hidden. */
 export function createPrintedSheetDriver(page) {
@@ -40,14 +40,15 @@ export function createPrintedSheetDriver(page) {
             }
         },
 
-        /** `before` is the yield as `{ value, kind }` before it was scaled. */
-        async printsScaled(recipe, scale, before) {
+        /** `unscaledYield` is `{ value, kind }`; `scaledSteps` the texts the service sent at `scale`. */
+        async printsScaled(recipe, scale, { unscaledYield, scaledSteps }) {
             const what = `printing recipe "${recipe.name}" at ${scale}`;
-            const value = Math.round(before.value * scale * 100) / 100;
+            const value = Math.round(unscaledYield.value * scale * 100) / 100;
 
             await expectText(heading, recipe.name, what);
-            await expectVisible(facts.getByText(`Yield: ${value} ${before.kind}`, { exact: true }), what);
+            await expectVisible(facts.getByText(`Yield: ${value} ${unscaledYield.kind}`, { exact: true }), what);
             await expectVisible(facts.getByText(`Scale: ${scale}×`, { exact: true }), what);
+            await expectTexts(sheet.locator('ol > li'), scaledSteps, `${what}: its steps`);
         },
     };
 }

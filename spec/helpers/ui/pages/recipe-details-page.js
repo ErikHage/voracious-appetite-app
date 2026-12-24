@@ -66,7 +66,7 @@ export function createRecipeDetailsPage(world, driver) {
         async scale(...args) {
             const params = parseDslArgs(args, { recipe: alias(), by: scaleFactor() });
 
-            world.noteUnscaledYield(params.recipe,
+            world.noteScaling(params.recipe,
                 await driver.scaleBy(world.recipeNamed(params.recipe), Number(params.by)));
         },
 
@@ -75,7 +75,7 @@ export function createRecipeDetailsPage(world, driver) {
             const params = parseDslArgs(args, { recipe: alias(), by: scaleFactor() });
 
             await driver.showsScaled(world.recipeNamed(params.recipe), Number(params.by),
-                world.unscaledYieldOf(params.recipe));
+                world.scalingOf(params.recipe).unscaledYield);
         },
 
         /** Reloads the page in the browser. No parameters. */

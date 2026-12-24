@@ -33,6 +33,11 @@ export async function expectText(locator, text, what) {
         .toHaveText(text);
 }
 
+/** Waits until the locator matches one element per text, in order, each reading exactly that. */
+export async function expectTexts(locator, texts, what) {
+    await expect(locator, failureMessage(what, `${locator} to read ${JSON.stringify(texts)}`)).toHaveText(texts);
+}
+
 /** Retries until the locator reads anything but `text`. */
 export async function expectNotText(locator, text, what) {
     await expect(locator, failureMessage(what, `${locator} to stop reading "${text}"`)).not.toHaveText(text);

@@ -1,4 +1,4 @@
-import { expectCount, expectEach, expectNotEmpty } from './assertions';
+import { expectCount, expectEach, expectNotEmpty, expectTexts } from './assertions';
 import { cardTitled } from './cards';
 import { createTicks } from './ticks';
 
@@ -19,6 +19,11 @@ export function createPreparationStepsDriver(page) {
             // Numbered means an ordered list; the browser draws the numbers
             await expectCount(card.locator('ol > li'), texts.length, what);
             expectEach(texts, text => text !== '', 'worded', what);
+        },
+
+        /** `scaledSteps` are the texts the service sent at the new scale. */
+        async showsScaled(recipe, scaledSteps) {
+            await expectTexts(steps, scaledSteps, `showing the steps of recipe "${recipe.name}" scaled`);
         },
 
         async tick(position) {
