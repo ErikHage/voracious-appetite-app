@@ -59,6 +59,21 @@ describe('recipe-draft', () => {
             expect(recipeToJson(recipe)).toBe(JSON.stringify(fries, null, 2));
         });
 
+        it.each([{ name: 'Grandma' }, { name: 'Good Eats', url: 'https://example.com/fries' }])('keep the source %j, after the name', (source) => {
+            const { recipeId, recipeName, ...rest } = fries;
+            const sourced = { recipeId, recipeName, source, ...rest };
+
+            expect(recipeToJson(recipeFromDraft(draftFromRecipe(sourced)))).toBe(JSON.stringify(sourced, null, 2));
+        });
+
+        it('leave out a blank source, but keep a link with no name to be reported', () => {
+            const draft = draftFromRecipe(fries);
+
+            expect(recipeFromDraft({ ...draft, source: { name: ' ', url: '' } })).not.toHaveProperty('source');
+            expect(recipeFromDraft({ ...draft, source: { name: '', url: 'https://example.com' } }).source)
+                .toEqual({ name: '', url: 'https://example.com' });
+        });
+
         it('turn numbers written as text into numbers', () => {
             const old = {
                 ...fries,

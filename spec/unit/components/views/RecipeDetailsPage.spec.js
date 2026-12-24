@@ -91,6 +91,14 @@ describe('RecipeDetailsPage', () => {
         expect(wrapper.find('.recipe-keywords').exists()).toBe(false);
     });
 
+    it('shows the source only of a recipe that has one', async () => {
+        const { wrapper } = await mountPage(recipe);
+        expect(wrapper.find('.recipe-source').exists()).toBe(false);
+
+        const { wrapper: sourced } = await mountPage({ ...recipe, source: { name: 'Grandma' } });
+        expect(sourced.find('.recipe-source').text()).toBe('Source: Grandma');
+    });
+
     it('prints its sheet at the scale shown, from the Print button', async () => {
         const print = vi.spyOn(window, 'print').mockImplementation(() => {});
         const { wrapper } = await mountPage(recipe, { selectedRecipeScale: 2 });

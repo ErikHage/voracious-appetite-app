@@ -19,6 +19,7 @@
       <ol>
         <li v-for="(step, index) in recipe.steps" :key="index">{{ step.text }}</li>
       </ol>
+      <p v-if="sourceText" class="recipe-sheet__source">Source: {{ sourceText }}</p>
     </article>
   </teleport>
 </template>
@@ -50,6 +51,12 @@ export default {
           .map(([label, amount]) => ({ label, text: `${amount.value} ${amount.kind}` }));
 
       return this.scale === 1 ? facts : [...facts, { label: 'Scale', text: `${this.scale}×` }];
+    },
+
+    // The address in full, as nobody can click paper
+    sourceText() {
+      const { name, url } = this.recipe.source ?? {};
+      return name && url ? `${name}, ${url}` : name;
     },
   },
 
@@ -127,6 +134,12 @@ export default {
 
   .recipe-sheet li {
     break-inside: avoid;
+  }
+
+  .recipe-sheet__source {
+    margin: 12pt 0 0;
+    font-size: 9pt;
+    overflow-wrap: anywhere;
   }
 
   .recipe-sheet ol li + li {

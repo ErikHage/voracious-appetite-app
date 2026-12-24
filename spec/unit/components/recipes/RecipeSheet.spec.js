@@ -50,6 +50,21 @@ describe('RecipeSheet', () => {
         expect(textsOf(sheet, '.recipe-sheet__facts > span')).toContain('Scale: 2×');
     });
 
+    it.each([
+        [{ name: 'Grandma' }, 'Source: Grandma'],
+        [{ name: 'Good Eats', url: 'https://example.com/stew' }, 'Source: Good Eats, https://example.com/stew'],
+    ])('ends with the source %j', (source, text) => {
+        const sheet = mountSheet({ recipe: { ...recipe, source } });
+
+        expect(textsOf(sheet, '.recipe-sheet__source')).toEqual([text]);
+    });
+
+    it('names no source when the recipe has none', () => {
+        const sheet = mountSheet();
+
+        expect(sheet.textContent).not.toContain('Source');
+    });
+
     it('leaves out a time the recipe does not give', () => {
         const sheet = mountSheet({ recipe: { ...recipe, prep: undefined } });
 

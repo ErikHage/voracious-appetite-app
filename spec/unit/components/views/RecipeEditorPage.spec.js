@@ -4,6 +4,7 @@ import RecipeEditorPage from '@/components/views/RecipeEditorPage.vue';
 import recipesApi from '@/api/recipes-api';
 import { ApiError } from '@/api/error-handler';
 import { recipeDraftStorageKey } from '@/utils/constants';
+import { draftFromRecipe } from '@/utils/recipe-draft';
 
 vi.mock('@/api/recipes-api', () => ({
     default: { validateRecipe: vi.fn() },
@@ -89,6 +90,18 @@ describe('RecipeEditorPage', () => {
 
         wrapper = mountPage();
         expect(inputValue(wrapper, 'recipe-name')).toBe('Crispy Oven Fries');
+    });
+
+    it('brings back a draft kept from before recipes had a source', async () => {
+        const { source: _, ...old } = { ...draftFromRecipe(oldRecipe), fileName: '' };
+        localStorage.setItem(recipeDraftStorageKey, JSON.stringify(old));
+
+        wrapper = mountPage();
+
+        expect(inputValue(wrapper, 'recipe-name')).toBe('Alfredo Sauce');
+        await wrapper.find('#source-name').setValue('Grandma');
+        await convert(wrapper);
+        expect(shownJson(wrapper).source).toEqual({ name: 'Grandma' });
     });
 
     it('starts a new recipe when the kept draft cannot be read', () => {

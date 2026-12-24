@@ -19,6 +19,7 @@ The app is served at http://localhost:5175/apps/voracious-appetite/. Logs are wr
 - **Print** prints a one-page sheet: the name, times, yield, ingredients and steps, at the scale shown. The browser's own print command gives the same sheet.
 - **Ticks** on the ingredients and steps last until the browser tab is closed, or **Clear ticks**.
 - **Cook** opens cook mode: one step at a time in large text, with the ingredients, and the screen kept awake. **Next**, or the right arrow key, ticks the step off. It opens again at the first step not ticked.
+- **Source** shows where a recipe came from, as a link when it has one. It is optional, and recipes-service must be a version that sends it.
 
 ## Recipe editor
 

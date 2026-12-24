@@ -33,6 +33,7 @@ const asNumber = value => (typeof value === 'string' ? Number(value) : value);
 const expectedFile = recipe => ({
     ...(recipe.recipeId === undefined ? {} : { recipeId: recipe.recipeId }),
     recipeName: recipe.recipeName,
+    ...(recipe.source === undefined ? {} : { source: recipe.source }),
     prep: recipe.prep,
     cook: recipe.cook,
     yield: { ...recipe.yield, value: asNumber(recipe.yield.value) },
@@ -96,6 +97,8 @@ export function createRecipeEditorPageDriver(page) {
         /** Types `draft` into the form, adding a row for each ingredient and step past the first. */
         async fillIn(draft) {
             await type('Recipe name', draft.recipeName);
+            await type('Source', draft.source.name);
+            await type('Source link', draft.source.url);
             await type('Keywords', draft.keywords.join(', '));
             await type('Prep time', draft.prep.value);
             await type('Cook time', draft.cook.value);

@@ -28,6 +28,14 @@
             <fr-stack>
               <fr-text-field id="recipe-id" v-model="draft.recipeId" label="Recipe id" readonly v-bind="feedback('recipe-id')"/>
               <fr-text-field id="recipe-name" v-model="draft.recipeName" label="Recipe name" v-bind="feedback('recipe-name')"/>
+              <fr-row>
+                <fr-col :cols="12" :md="6">
+                  <fr-text-field id="source-name" v-model="draft.source.name" label="Source" description="Optional: the website, book or person it is from" v-bind="feedback('source-name')"/>
+                </fr-col>
+                <fr-col :cols="12" :md="6">
+                  <fr-text-field id="source-url" v-model="draft.source.url" label="Source link" description="Optional, e.g. https://example.com/recipe" v-bind="feedback('source-url')"/>
+                </fr-col>
+              </fr-row>
               <fr-text-field
                   id="keywords"
                   v-model="draft.keywords"
@@ -204,7 +212,8 @@ function storedDraft() {
   try {
     const stored = JSON.parse(localStorage.getItem(recipeDraftStorageKey));
     if (stored && typeof stored === 'object' && Array.isArray(stored.ingredients)) {
-      return stored;
+      // A draft kept from before a field was added gets that field, empty
+      return { ...emptyDraft(), ...stored };
     }
   } catch {
     // A draft that can't be read is lost: start a new one

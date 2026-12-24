@@ -36,6 +36,7 @@ export function emptyDraft() {
         fileName: '',
         recipeId: crypto.randomUUID(),
         recipeName: '',
+        source: { name: '', url: '' },
         prep: { value: '', kind: 'minutes' },
         cook: { value: '', kind: 'minutes' },
         yield: { value: '', kind: '' },
@@ -86,6 +87,7 @@ export function draftFromRecipe(recipe) {
     return {
         recipeId: textOf(recipe.recipeId),
         recipeName: textOf(recipe.recipeName),
+        source: { name: textOf(recipe.source?.name), url: textOf(recipe.source?.url) },
         prep: timeOf(recipe.prep),
         cook: timeOf(recipe.cook),
         yield: { value: toField(recipe.yield?.value), kind: textOf(recipe.yield?.kind) },
@@ -106,6 +108,17 @@ export function draftFromRecipe(recipe) {
 }
 
 /**
+ * `{ source }`, or nothing for a blank one: the standards leave out what there
+ * is none of. A url without a name is kept, so recipes-service reports it.
+ */
+function sourceFromDraft({ name, url }) {
+    if (!name.trim() && !url.trim()) {
+        return {};
+    }
+    return { source: { name, ...(url.trim() ? { url } : {}) } };
+}
+
+/**
  * The recipe file for a draft, with its keys in the standard's order. A blank
  * number is null, so recipes-service reports it. Keywords are split on commas
  * and trimmed; every other text is as typed.
@@ -114,6 +127,7 @@ export function recipeFromDraft(draft) {
     return {
         recipeId: draft.recipeId,
         recipeName: draft.recipeName,
+        ...sourceFromDraft(draft.source),
         prep: { kind: draft.prep.kind, value: toNumber(draft.prep.value) },
         cook: { kind: draft.cook.kind, value: toNumber(draft.cook.value) },
         yield: { kind: draft.yield.kind, value: toNumber(draft.yield.value) },
@@ -167,6 +181,7 @@ export function fileNameFor(recipeName) {
 const pathFields = [
     [/^recipeId$/, () => 'recipe-id'],
     [/^recipeName$/, () => 'recipe-name'],
+    [/^source(?:\.(name|url))?$/, (key = 'name') => `source-${key}`],
     [/^(prep|cook|yield)(?:\.(kind|value))?$/, (part, key = 'value') => `${part}-${key}`],
     [/^ingredients\[(\d+)\](?:\.(name|notes))?$/, (i, key = 'name') => `ingredient-${i}-${key}`],
     [/^ingredients\[(\d+)\]\.quantity(?:\.(kind|value))?$/, (i, key = 'value') => `ingredient-${i}-${key}`],

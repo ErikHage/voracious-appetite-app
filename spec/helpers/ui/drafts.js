@@ -15,6 +15,8 @@ const uniqueName = () => `Ui Draft ${randomBytes(3).toString('hex').toUpperCase(
 /** What each flaw does to a draft that meets every rule. */
 const flaws = {
     none: draft => draft,
+    // The link of a source, but not who it is
+    'no source name': draft => ({ ...draft, source: { ...draft.source, name: '' } }),
     // A blank yield, which the file writes as null
     'no yield': draft => ({ ...draft, yield: { ...draft.yield, value: null } }),
 };
@@ -25,6 +27,7 @@ export const draftFlaws = Object.keys(flaws);
 export function aDraft(flaw = 'none') {
     return flaws[flaw]({
         recipeName: uniqueName(),
+        source: { name: 'Ui Test Kitchen', url: 'https://example.com/fries' },
         prep: { kind: 'minutes', value: 10 },
         cook: { kind: 'minutes', value: 30 },
         yield: { kind: 'servings', value: 4 },

@@ -20,6 +20,11 @@ address and breaks links to it. Each file in `my-recipes` already holds a perman
 the id, in recipes-service. It is fine for old links to break once. The features marked * need this
 first, as they save or share an id.
 
+## Recipe sources
+
+The recipes in `my-recipes` have no `source` yet. The Recipe editor has the fields, and `STANDARDS.md`
+the rules. Deploy recipes-service first: an older one reports `source` as a key to remove.
+
 ## Feature ideas
 
 - **Step timers,** started from the times written in a step, in cook mode.

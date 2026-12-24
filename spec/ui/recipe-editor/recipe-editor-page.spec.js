@@ -59,6 +59,17 @@ test.describe('Recipe editor', () => {
         await recipeEditorPage.checkFieldHasFocus('field: Yield');
     });
 
+    test('reports a source link with no source, and goes to its field', async ({ recipeEditorPage }) => {
+        await recipeEditorPage.open();
+        await recipeEditorPage.fillIn('recipe: fries', 'flaw: no source name');
+        await recipeEditorPage.convertToJson();
+        await recipeEditorPage.checkReports('severity: error', 'path: source.name');
+
+        await recipeEditorPage.goToProblem('path: source.name');
+
+        await recipeEditorPage.checkFieldHasFocus('field: Source');
+    });
+
     test('still makes the file when recipes-service does not answer', async ({ recipeEditorPage }) => {
         await recipeEditorPage.open();
         await recipeEditorPage.fillIn('recipe: fries');

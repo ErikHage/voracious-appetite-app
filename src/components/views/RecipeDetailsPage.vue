@@ -35,6 +35,10 @@
       <fr-text v-if="!!keywords" variant="subtitle1" as="p" muted class="recipe-keywords mb-3 px-6 px-sm-0">
         {{ keywords }}
       </fr-text>
+      <RecipeSource
+          v-if="selectedRecipe.source?.name"
+          class="mb-3 px-6 px-sm-0"
+          :source="selectedRecipe.source"/>
       <fr-row>
         <fr-col cols="12" md="4" class="d-flex flex-column ga-3">
           <TimeAndYield
@@ -102,6 +106,7 @@ import IngredientsList from "@/components/recipes/IngredientsList.vue";
 import NutritionInfo from "@/components/recipes/NutritionInfo.vue";
 import PreparationStepsList from "@/components/recipes/PreparationStepsList.vue";
 import RecipeSheet from "@/components/recipes/RecipeSheet.vue";
+import RecipeSource from "@/components/recipes/RecipeSource.vue";
 
 export default {
   name: 'RecipeDetailsPage',
@@ -121,6 +126,7 @@ export default {
     NutritionInfo,
     IngredientsList,
     RecipeSheet,
+    RecipeSource,
     TimeAndYield,
   },
 
