@@ -1,21 +1,18 @@
 # syntax=docker/dockerfile:1
 
-# @feral-auth/vue-components is a private npm package, so npm ci needs a token.
-# It comes in as a build secret, mounted only while npm ci runs, so it is in no
-# layer of the image:
-#
-#   docker build --secret id=npmrc,src=$HOME/.npmrc -t ehage/voracious-appetite-app .
-#
-# where that .npmrc holds `//registry.npmjs.org/:_authToken=<a read-only token>`.
+# Needs no npm token: @feral-auth/vue-components comes from vendor/, and every
+# other package is public. Once it comes from npm again, the build needs the
+# token back (FUTURE_WORK.md)
 
 FROM node:lts-alpine AS build-stage
 
 WORKDIR /app
 
 COPY package*.json ./
+COPY vendor ./vendor
 
 # Install exactly what package-lock.json names, as npm ci does locally
-RUN --mount=type=secret,id=npmrc,target=/app/.npmrc,required=true npm ci
+RUN npm ci
 
 COPY . .
 

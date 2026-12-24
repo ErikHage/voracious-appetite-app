@@ -1,2 +1,5 @@
 # Shell scripts must keep LF endings to run in bash
 *.sh text eol=lf
+
+# The packed @feral-auth library in vendor/
+*.tgz binary
