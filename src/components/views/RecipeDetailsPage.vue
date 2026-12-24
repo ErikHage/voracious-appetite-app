@@ -99,7 +99,7 @@ import {
   FrText,
 } from "@feral-auth/vue-components";
 import {useCommonStore} from "@/store";
-import {loadTicks, saveTicks} from "@/utils/recipe-ticks";
+import {listsOf, loadTicks, noTicks, saveTicks} from "@/utils/recipe-ticks";
 import CookMode from "@/components/recipes/CookMode.vue";
 import TimeAndYield from "@/components/recipes/TimeAndYield.vue";
 import IngredientsList from "@/components/recipes/IngredientsList.vue";
@@ -138,7 +138,9 @@ export default {
       // Whether cook mode is open
       cooking: false,
       // What has been ticked off while cooking, kept for this visit
-      ticks: loadTicks(this.$route.params.recipeId),
+      ticks: noTicks(),
+      // The lists they are ticks on, as the recipe loaded
+      tickedLists: null,
     };
   },
 
@@ -175,9 +177,19 @@ export default {
       'scaleSelectedRecipe',
     ]),
 
+    async openRecipe(recipeId) {
+      this.ticks = noTicks();
+      await this.loadSelectedRecipe(recipeId);
+      // Not when the load failed, or another recipe was opened meanwhile
+      if (this.selectedRecipe && this.$route.params.recipeId === recipeId) {
+        this.tickedLists = listsOf(this.selectedRecipe);
+        this.ticks = loadTicks(recipeId, this.tickedLists);
+      }
+    },
+
     tick(changed) {
       this.ticks = { ...this.ticks, ...changed };
-      saveTicks(this.$route.params.recipeId, this.ticks);
+      saveTicks(this.$route.params.recipeId, this.tickedLists, this.ticks);
     },
 
     // RecipeSheet is what prints
@@ -201,14 +213,13 @@ export default {
       if (recipeId) {
         this.scale = 1;
         this.cooking = false;
-        this.ticks = loadTicks(recipeId);
-        this.loadSelectedRecipe(recipeId);
+        this.openRecipe(recipeId);
       }
     },
   },
 
   async mounted() {
-    await this.loadSelectedRecipe(this.$route.params.recipeId);
+    await this.openRecipe(this.$route.params.recipeId);
   }
 }
 </script>

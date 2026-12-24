@@ -32,6 +32,7 @@ async function mountPage(selectedRecipe, state = {}) {
     const wrapper = mountWithPlugins(RecipeDetailsPage, {
         global: { plugins: [pinia, router] },
     });
+    await flushPromises();
     return { wrapper, router, store: useCommonStore(pinia) };
 }
 
@@ -150,6 +151,30 @@ describe('RecipeDetailsPage', () => {
 
         it('are there again when the page is opened again', async () => {
             const { wrapper } = await mountPage(recipe);
+            await tickBoth(wrapper);
+            wrapper.unmount();
+
+            const { wrapper: reopened } = await mountPage(recipe);
+
+            expect(ticked(reopened)).toEqual({ ingredients: [0], steps: [0] });
+        });
+
+        it.each([
+            ['an ingredient', { ingredients: [{ name: 'salt', quantity: { value: 1, kind: 'teaspoons' } }, ...recipe.ingredients] }],
+            ['a step', { steps: [{ text: 'Heat the pan.' }, ...recipe.steps] }],
+        ])('are gone once an edit has added %s, as they may stand beside something else', async (_, edit) => {
+            const { wrapper } = await mountPage(recipe);
+            await tickBoth(wrapper);
+            wrapper.unmount();
+
+            const { wrapper: reopened } = await mountPage({ ...recipe, ...edit });
+
+            expect(ticked(reopened)).toEqual({ ingredients: [], steps: [] });
+        });
+
+        it('made on a scaled recipe are there when it opens again at 1x', async () => {
+            const { wrapper, store } = await mountPage(recipe);
+            store.selectedRecipe = { ...recipe, steps: [{ text: 'Brown the beef, all 4 pounds.' }] };
             await tickBoth(wrapper);
             wrapper.unmount();
 
