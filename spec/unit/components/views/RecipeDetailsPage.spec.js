@@ -89,6 +89,17 @@ describe('RecipeDetailsPage', () => {
         expect(wrapper.find('.recipe-keywords').exists()).toBe(false);
     });
 
+    it('prints its sheet at the scale shown, from the Print button', async () => {
+        const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+        const { wrapper } = await mountPage(recipe, { selectedRecipeScale: 2 });
+
+        await wrapper.findAll('button').find(button => button.text() === 'Print').trigger('click');
+
+        expect(print).toHaveBeenCalledOnce();
+        expect(wrapper.findComponent({ name: 'RecipeSheet' }).props()).toEqual({ recipe, scale: 2 });
+        print.mockRestore();
+    });
+
     describe('scaling', () => {
         const scaleSelect = wrapper => wrapper.findComponent({ name: 'FrSelect' });
         const scaleButton = wrapper => wrapper.findAll('button').find(button => button.text() === 'Scale');

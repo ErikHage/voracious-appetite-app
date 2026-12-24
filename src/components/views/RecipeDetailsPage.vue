@@ -8,7 +8,8 @@
          while that load runs. The button lines up with the field, under
          the field's label -->
     <template v-if="selectedRecipe" #actions>
-      <fr-inline align="end">
+      <fr-inline align="end" justify="end" wrap>
+        <fr-btn color="neutral" icon="mdi-printer" field-height @click="printRecipe">Print</fr-btn>
         <fr-select
             v-model="scale"
             label="Scale"
@@ -48,6 +49,7 @@
               :steps="selectedRecipe.steps"/>
         </fr-col>
       </fr-row>
+      <RecipeSheet :recipe="selectedRecipe" :scale="selectedRecipeScale"/>
     </template>
     <!-- Stays until a load succeeds -->
     <fr-alert v-else-if="selectedRecipeError" color="danger" class="mx-auto" max-width="600">
@@ -75,6 +77,7 @@ import TimeAndYield from "@/components/recipes/TimeAndYield.vue";
 import IngredientsList from "@/components/recipes/IngredientsList.vue";
 import NutritionInfo from "@/components/recipes/NutritionInfo.vue";
 import PreparationStepsList from "@/components/recipes/PreparationStepsList.vue";
+import RecipeSheet from "@/components/recipes/RecipeSheet.vue";
 
 export default {
   name: 'RecipeDetailsPage',
@@ -92,6 +95,7 @@ export default {
     PreparationStepsList,
     NutritionInfo,
     IngredientsList,
+    RecipeSheet,
     TimeAndYield,
   },
 
@@ -131,6 +135,11 @@ export default {
       'loadSelectedRecipe',
       'scaleSelectedRecipe',
     ]),
+
+    // RecipeSheet is what prints
+    printRecipe() {
+      window.print();
+    },
 
     async scaleRecipe() {
       await this.scaleSelectedRecipe(this.$route.params.recipeId, this.scale);

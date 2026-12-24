@@ -7,6 +7,7 @@ import { createNav } from '../components/nav';
 import { createIngredientsList } from '../components/ingredients-list';
 import { createNutritionInfo } from '../components/nutrition-info';
 import { createPreparationSteps } from '../components/preparation-steps';
+import { createPrintedSheet } from '../components/printed-sheet';
 import { createTimeAndYield } from '../components/time-and-yield';
 
 /**
@@ -26,6 +27,7 @@ export function createRecipeDetailsPage(world, driver) {
         nutrition: createNutritionInfo(world, drivers.nutritionInfo),
         ingredients: createIngredientsList(world, drivers.ingredientsList),
         steps: createPreparationSteps(world, drivers.preparationSteps),
+        sheet: createPrintedSheet(world, drivers.printedSheet),
 
         /** `recipe`: the page shows that recipe. */
         async checkShows(...args) {
