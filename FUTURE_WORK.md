@@ -1,18 +1,5 @@
 # Future work
 
-## Once npm access is back
-
-- **Take `@feral-auth/vue-components` from npm again.** Today it is a local build of 1.6.0, committed
-  at `vendor/feral-auth-vue-components-1.6.0.tgz`, because installing the private package needs an npm
-  login. To go back:
-  1. `npm install --save-exact @feral-auth/vue-components@1.6.0`, and delete `vendor/`.
-  2. In the `Dockerfile`, remove `COPY vendor ./vendor`, and run `npm ci` with the token again:
-     `RUN --mount=type=secret,id=npmrc,target=/app/.npmrc,required=true npm ci`.
-  3. In `.github/workflows/docker-image.yml`, give the build step its secret again:
-     `npmrc=//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}`.
-  4. Remove the `*.tgz` line from `.gitattributes`, and the notes in the `README.md`, the
-     `Dockerfile` and the workflow.
-
 ## Recipe sources
 
 The recipes in `my-recipes` have no `source` yet. The Recipe editor has the fields, and `STANDARDS.md`

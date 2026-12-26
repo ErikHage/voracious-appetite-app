@@ -9,7 +9,7 @@ Run these from Git Bash. `recipes-service` must be checked out next to this proj
 ./stop-voracious-appetite.sh    # stops both
 ```
 
-`npm install` needs no npm login: the private component library, `@feral-auth/vue-components`, is a local build in `vendor/`. `FUTURE_WORK.md` says how to go back to npm.
+`npm install` needs an npm login that can read the private `@feral-auth` packages.
 
 The app is served at http://localhost:5175/apps/voracious-appetite/. Logs are written to `.run/`.
 
