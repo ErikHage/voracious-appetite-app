@@ -5,6 +5,14 @@
 The recipes in `my-recipes` have no `source` yet. The Recipe editor has the fields, and `STANDARDS.md`
 the rules. Deploy recipes-service first: an older one reports `source` as a key to remove.
 
+## To check
+
+- **Two recipe corrections were judgments.** Cook from them, or compare them with the original recipe:
+  - Sugar cookies: 1/4 teaspoon of salt, where the recipe said 1/4 cup.
+  - Crumb cake: 2.5 teaspoons of baking powder, which the steps used but the ingredients left out.
+- **Cook mode on a real phone.** The screen should stay on while it is open.
+- **Printing** on a real printer, on A4, and from a browser other than Chrome.
+
 ## Feature ideas
 
 The features marked * save or share a recipe's id. They need a recipes-service whose `recipeId` is the
