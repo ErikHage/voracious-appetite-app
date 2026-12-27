@@ -22,13 +22,8 @@ UI tests and a changelog entry. Remove its section here when it ships.
 What the app saves (favourites, recently viewed, the shopping list, choices) stays in the browser's
 `localStorage`. There is no login, so nothing follows a user between devices.
 
-New buttons on a recipe's page (Copy, Share, the heart, Add to shopping list) are icons with a tooltip and a
-label for screen readers, as Print is. Only Cook has its word.
-
-### 4. Copy a recipe as text
-
-The same content as the printed sheet, at the scale shown, without ticks. Nutrition is in it only when
-"Include when printing" is ticked. A short "Recipe copied" message confirms it.
+New buttons on a recipe's page (Share, the heart, Add to shopping list) are icons with a tooltip and a label
+for screen readers, as Print and Copy as text are. Only Cook has its word.
 
 ### 5. Step timers
 

@@ -4,6 +4,10 @@ import { createRouter, createMemoryHistory } from 'vue-router';
 import { mountWithPlugins } from '../../../helpers/mount';
 import RecipeDetailsPage from '@/components/views/RecipeDetailsPage.vue';
 import { useCommonStore } from '@/store';
+import { recipeText } from '@/utils/recipe-text';
+
+const toast = vi.hoisted(() => ({ success: vi.fn(), danger: vi.fn() }));
+vi.mock('@feral-auth/vue-components', async importOriginal => ({ ...await importOriginal(), useToast: () => toast }));
 
 const recipe = {
     recipeId: '42',
@@ -133,6 +137,44 @@ describe('RecipeDetailsPage', () => {
 
         const { wrapper: again } = await mountPage(recipe);
         expect(printsIt(again)).toBe(false);
+    });
+
+    describe('Copy as text', () => {
+        beforeEach(() => {
+            toast.success.mockClear();
+            toast.danger.mockClear();
+        });
+
+        const copyWith = async (writeText, state = {}) => {
+            Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+            const { wrapper } = await mountPage(recipe, state);
+            return { wrapper, press: async () => {
+                await wrapper.find('button[aria-label="Copy as text"]').trigger('click');
+                await flushPromises();
+            } };
+        };
+
+        it('copies what the sheet would print, and says so', async () => {
+            const writeText = vi.fn().mockResolvedValue();
+            const { wrapper, press } = await copyWith(writeText, { selectedRecipeScale: 2 });
+            wrapper.findComponent({ name: 'NutritionInfo' }).vm.$emit('update:printed', true);
+
+            await press();
+
+            expect(writeText).toHaveBeenCalledWith(recipeText(recipe, { scale: 2, withNutrition: true }));
+            expect(toast.success).toHaveBeenCalledWith('Recipe copied');
+        });
+
+        it('says so when the browser refuses', async () => {
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+            const { press } = await copyWith(vi.fn().mockRejectedValue(new Error('denied')));
+
+            await press();
+
+            expect(toast.danger).toHaveBeenCalledWith('Unable to copy this recipe');
+            expect(toast.success).not.toHaveBeenCalled();
+            console.error.mockRestore();
+        });
     });
 
     describe('cook mode', () => {

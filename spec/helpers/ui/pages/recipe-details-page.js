@@ -3,6 +3,7 @@ import { parseDslArgs } from '@feral-auth/ts-simple-dsl';
 import { alias, iconButton, scaleFactor } from '../params';
 import { createCommandPalette } from '../components/command-palette';
 import { createBreadcrumbs } from '../components/breadcrumbs';
+import { createCopiedText } from '../components/copied-text';
 import { createCookMode } from '../components/cook-mode';
 import { createNav } from '../components/nav';
 import { createIngredientsList } from '../components/ingredients-list';
@@ -29,6 +30,7 @@ export function createRecipeDetailsPage(world, driver) {
         ingredients: createIngredientsList(world, drivers.ingredientsList),
         steps: createPreparationSteps(world, drivers.preparationSteps),
         cookMode: createCookMode(world, drivers.cookMode),
+        copiedText: createCopiedText(world, drivers.copiedText),
         sheet: createPrintedSheet(world, drivers.printedSheet),
 
         /** `recipe`: the page shows that recipe. */
@@ -78,7 +80,7 @@ export function createRecipeDetailsPage(world, driver) {
                 world.scalingOf(params.recipe).unscaledYield);
         },
 
-        /** `button` (Print): pointing at that icon shows its name. */
+        /** `button` (Print | Copy as text): pointing at that icon shows its name. */
         async checkNamesIcon(...args) {
             const params = parseDslArgs(args, { button: iconButton() });
 

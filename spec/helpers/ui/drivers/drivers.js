@@ -6,6 +6,7 @@ import { createIngredientsListDriver } from './ingredients-list-driver';
 import { createNavDriver } from './nav-driver';
 import { createNutritionInfoDriver } from './nutrition-info-driver';
 import { createPreparationStepsDriver } from './preparation-steps-driver';
+import { createCopiedTextDriver } from './copied-text-driver';
 import { createPrintedSheetDriver } from './printed-sheet-driver';
 import { createRecipeDetailsPageDriver } from './recipe-details-page-driver';
 import { createRecipeEditorPageDriver } from './recipe-editor-page-driver';
@@ -24,6 +25,7 @@ export function createDrivers(page) {
         nav: createNavDriver(page),
         nutritionInfo: createNutritionInfoDriver(page),
         preparationSteps: createPreparationStepsDriver(page),
+        copiedText: createCopiedTextDriver(page),
         printedSheet: createPrintedSheetDriver(page),
         recipeDetailsPage: createRecipeDetailsPageDriver(page),
         recipeEditorPage: createRecipeEditorPageDriver(page),

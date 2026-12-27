@@ -13,13 +13,20 @@
       <fr-inline align="end" justify="end" wrap>
         <fr-inline>
           <fr-btn v-if="selectedRecipe.steps.length > 0" icon="mdi-chef-hat" @click="cooking = true">Cook</fr-btn>
-          <!-- Below, as beside it the tooltip would cover the select -->
+          <!-- Below, as beside it a tooltip would cover the next control -->
           <fr-icon-btn
               v-fr-tooltip="{ text: 'Print', location: 'bottom' }"
               icon="mdi-printer"
               label="Print"
               size="large"
               @click="printRecipe"
+          />
+          <fr-icon-btn
+              v-fr-tooltip="{ text: 'Copy as text', location: 'bottom' }"
+              icon="mdi-content-copy"
+              label="Copy as text"
+              size="large"
+              @click="copyRecipe"
           />
         </fr-inline>
         <fr-select
@@ -104,11 +111,13 @@ import {
   FrSelect,
   FrSkeleton,
   FrText,
+  useToast,
   vFrTooltip,
 } from "@feral-auth/vue-components";
 import {useCommonStore} from "@/store";
 import {printNutritionStorageKey} from "@/utils/constants";
 import {listsOf, loadTicks, noTicks, saveTicks} from "@/utils/recipe-ticks";
+import {recipeText} from "@/utils/recipe-text";
 import CookMode from "@/components/recipes/CookMode.vue";
 import TimeAndYield from "@/components/recipes/TimeAndYield.vue";
 import IngredientsList from "@/components/recipes/IngredientsList.vue";
@@ -211,6 +220,21 @@ export default {
     // RecipeSheet is what prints
     printRecipe() {
       window.print();
+    },
+
+    // What the sheet would print. A browser can refuse the clipboard
+    async copyRecipe() {
+      const text = recipeText(this.selectedRecipe, {
+        scale: this.selectedRecipeScale,
+        withNutrition: this.printNutrition,
+      });
+      try {
+        await navigator.clipboard.writeText(text);
+        useToast().success('Recipe copied');
+      } catch (err) {
+        console.error(err);
+        useToast().danger('Unable to copy this recipe');
+      }
     },
 
     async scaleRecipe(scale) {

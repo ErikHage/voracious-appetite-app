@@ -26,8 +26,8 @@
 </template>
 
 <script>
-import measurements from "@/utils/measurements";
 import {nutritionText} from "@/utils/nutrition-text";
+import {amountOf, factsOf, sourceOf} from "@/utils/recipe-text";
 
 export default {
   name: "RecipeSheet",
@@ -50,31 +50,21 @@ export default {
   },
 
   computed: {
-    // Only what the recipe gives, and the scale only when it isn't 1
     facts() {
-      const { prep, cook, yield: yields } = this.recipe;
-      const facts = [['Prep', prep], ['Cook', cook], ['Yield', yields]]
-          .filter(([, amount]) => amount)
-          .map(([label, amount]) => ({ label, text: `${amount.value} ${amount.kind}` }));
-
-      return this.scale === 1 ? facts : [...facts, { label: 'Scale', text: `${this.scale}×` }];
+      return factsOf(this.recipe, this.scale);
     },
 
     nutritionLine() {
       return this.withNutrition ? nutritionText(this.recipe.nutrition) : '';
     },
 
-    // The address in full, as nobody can click paper
     sourceText() {
-      const { name, url } = this.recipe.source ?? {};
-      return name && url ? `${name}, ${url}` : name;
+      return sourceOf(this.recipe);
     },
   },
 
   methods: {
-    amountOf({ quantity }) {
-      return `${quantity.value} ${measurements.mapMeasurementKind(quantity.kind)}`.trim();
-    },
+    amountOf,
   },
 }
 </script>

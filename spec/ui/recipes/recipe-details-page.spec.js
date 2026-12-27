@@ -47,6 +47,7 @@ test.describe('Recipe details page', () => {
         await recipesPage.openRecipe('recipe: chosen');
 
         await recipeDetailsPage.checkNamesIcon('button: Print');
+        await recipeDetailsPage.checkNamesIcon('button: Copy as text');
     });
 
     test('shows the same recipe after a reload', async ({ recipesPage, recipeDetailsPage }) => {
