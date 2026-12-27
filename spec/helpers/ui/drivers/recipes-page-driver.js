@@ -117,13 +117,13 @@ export function createRecipesPageDriver(page) {
             return { name: chosen.recipeName, keywords: chosen.keywords };
         },
 
-        /** Every keyword as `{ keyword, count }`, by the app's rule: most used first, then by name. */
+        /** Every keyword as `{ value, count }`, by the app's rule: most used first, then by name. */
         keywordsMostUsedFirst() {
             const all = summaries.flatMap(({ keywords }) => [...new Set(keywords)]);
 
             return [...new Set(all)]
-                .map(keyword => ({ keyword, count: all.filter(other => other === keyword).length }))
-                .sort((a, b) => b.count - a.count || byName(a.keyword, b.keyword));
+                .map(value => ({ value, count: all.filter(other => other === value).length }))
+                .sort((a, b) => b.count - a.count || byName(a.value, b.value));
         },
 
         async listsOnlyRecipesWithKeywords(keywords) {

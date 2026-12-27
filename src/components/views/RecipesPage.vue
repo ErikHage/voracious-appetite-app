@@ -11,24 +11,13 @@
             placeholder="Search..."
             clearable
         />
-        <!-- It has its own filter, as the library's also searches the counts -->
-        <fr-autocomplete
+        <CountedPicker
             id="filter-keywords"
             v-model="keywordFilter"
-            aria-label="Keywords"
-            placeholder="Keywords..."
+            label="Keywords"
             :options="keywordCounts"
-            option-label="keyword"
-            option-value="keyword"
-            :filter="matchesKeyword"
             empty-text="No keyword matches"
-            multiple
-            chips
-            removable-chips
-            clear-on-select
-        >
-          <template #option="{ option }">{{ option.keyword }} ({{ option.count }})</template>
-        </fr-autocomplete>
+        />
       </fr-grid>
       <fr-toggle-switch v-model="favouritesOnly" class="mb-2" label="Favourites only"/>
       <!-- A row opens its recipe, on a click, Enter or Space -->
@@ -55,29 +44,21 @@
 
 <script>
 import {mapActions, mapState} from "pinia";
-import {FrAlert, FrAutocomplete, FrCard, FrGrid, FrPage, FrTable, FrText, FrTextField, FrToggleSwitch} from "@feral-auth/vue-components";
+import {FrAlert, FrCard, FrGrid, FrPage, FrTable, FrText, FrTextField, FrToggleSwitch} from "@feral-auth/vue-components";
+import CountedPicker from "@/components/recipes/CountedPicker.vue";
 import {useCommonStore} from "@/store";
 import {useSavedRecipesStore} from "@/store/saved-recipes";
 import {favouritesOnlyStorageKey, keywordFilterStorageKey, recipeFilterStorageKey} from "@/utils/constants";
 import {countKeywords, hasEveryKeyword} from "@/utils/recipe-keywords";
 import {matchesRecipeSearch} from "@/utils/recipe-search";
-
-function savedKeywords() {
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(keywordFilterStorageKey));
-    return Array.isArray(saved) ? saved : [];
-  } catch {
-    // Not ours, or cut short: the same as none
-    return [];
-  }
-}
+import {loadSessionList, saveSessionList} from "@/utils/session-list";
 
 export default {
   name: 'RecipesPage',
 
   components: {
+    CountedPicker,
     FrAlert,
-    FrAutocomplete,
     FrCard,
     FrGrid,
     FrPage,
@@ -91,7 +72,7 @@ export default {
     return {
       // sessionStorage keeps the search for this visit only
       recipeFilter: sessionStorage.getItem(recipeFilterStorageKey) || '',
-      keywordFilter: savedKeywords(),
+      keywordFilter: loadSessionList(keywordFilterStorageKey),
       favouritesOnly: sessionStorage.getItem(favouritesOnlyStorageKey) === 'true',
     };
   },
@@ -106,11 +87,7 @@ export default {
     },
 
     keywordFilter(keywords) {
-      if (keywords.length > 0) {
-        sessionStorage.setItem(keywordFilterStorageKey, JSON.stringify(keywords));
-      } else {
-        sessionStorage.removeItem(keywordFilterStorageKey);
-      }
+      saveSessionList(keywordFilterStorageKey, keywords);
     },
 
     favouritesOnly(isOn) {
@@ -168,10 +145,6 @@ export default {
     ...mapActions(useCommonStore, [
       'loadRecipes',
     ]),
-
-    matchesKeyword(text, { keyword }) {
-      return keyword.includes(text.trim().toLowerCase());
-    },
 
     onRecipeClick(recipeId) {
       this.$router.push(`/recipes/${recipeId}`)

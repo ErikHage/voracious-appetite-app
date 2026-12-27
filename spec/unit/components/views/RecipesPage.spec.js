@@ -188,17 +188,17 @@ describe('RecipesPage', () => {
             await choose(wrapper, 'comfort');
 
             expect(picker(wrapper).props('options')).toEqual([
-                { keyword: 'vegan', count: 2 },
-                { keyword: 'comfort', count: 1 },
-                { keyword: 'dessert', count: 1 },
+                { value: 'vegan', count: 2 },
+                { value: 'comfort', count: 1 },
+                { value: 'dessert', count: 1 },
             ]);
         });
 
         it('finds a keyword by part of it, ignoring case and spaces around it, but not by its count', () => {
             const matches = picker(mountPage().wrapper).props('filter');
 
-            expect(matches(' DESS ', { keyword: 'dessert', count: 1 })).toBe(true);
-            expect(matches('1', { keyword: 'dessert', count: 1 })).toBe(false);
+            expect(matches(' DESS ', { value: 'dessert', count: 1 })).toBe(true);
+            expect(matches('1', { value: 'dessert', count: 1 })).toBe(false);
         });
 
         it('lists the recipes that have every keyword, sorted by name', async () => {

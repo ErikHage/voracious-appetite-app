@@ -9,15 +9,15 @@ describe('countKeywords', () => {
         ];
 
         expect(countKeywords(recipes)).toEqual([
-            { keyword: 'vegan', count: 3 },
-            { keyword: 'dessert', count: 2 },
-            { keyword: 'apple', count: 1 },
-            { keyword: 'soup', count: 1 },
+            { value: 'vegan', count: 3 },
+            { value: 'dessert', count: 2 },
+            { value: 'apple', count: 1 },
+            { value: 'soup', count: 1 },
         ]);
     });
 
     it('counts a recipe once when it repeats a keyword', () => {
-        expect(countKeywords([{ keywords: ['pie', 'pie'] }])).toEqual([{ keyword: 'pie', count: 1 }]);
+        expect(countKeywords([{ keywords: ['pie', 'pie'] }])).toEqual([{ value: 'pie', count: 1 }]);
     });
 
     it('takes a recipe with no keywords, or from a service that does not send them', () => {
