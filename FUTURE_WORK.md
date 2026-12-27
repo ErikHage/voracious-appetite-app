@@ -26,17 +26,6 @@ What the app saves (the shopping list, choices) stays in the browser's
 A new button on a recipe's page (Add to shopping list) is an icon with a tooltip and a label for screen
 readers, as the heart, Share, Print and Copy as text are. Only Cook has its word.
 
-### 8. Tidy keywords and ingredient names, in `my-recipes`
-
-The user approves a list of merges before any file changes. The rule for names goes in `STANDARDS.md`.
-
-- **Keywords:** merge plurals (`cookie`, `cookies`), capitals (`Thai`), typos (`asain`, `talapia`) and synonyms
-  (`crockpot`, `slow cooker`).
-- **Ingredients:** merge only names that mean the same (`All Purpose Flour` and `All-Purpose Flour`, `Egg` and
-  `Eggs`). Keep real differences (`Kosher Salt` and `Salt`, `Unsalted Butter` and `Butter`).
-
-recipes-service reads the recipes once a day, or when it starts.
-
 ### 9. Keywords and ingredient names in the recipe list, in recipes-service
 
 `GET /recipes` gives each recipe's `keywords` and the names of its ingredients. It only adds fields, so the
