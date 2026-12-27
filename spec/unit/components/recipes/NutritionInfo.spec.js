@@ -54,6 +54,23 @@ describe('NutritionInfo', () => {
         expect(rowValues(noType)['Serving Size']).toBe('2');
     });
 
+    it('asks for it to be printed, by a checkbox that is off at first', async () => {
+        const wrapper = mountWithPlugins(NutritionInfo, { props: { nutrition: { calories: 450 } } });
+        const checkbox = wrapper.find('input[type="checkbox"]');
+        expect(checkbox.element.checked).toBe(false);
+        expect(wrapper.text()).toContain('Include when printing');
+
+        await checkbox.setValue(true);
+
+        expect(wrapper.emitted('update:printed')).toEqual([[true]]);
+    });
+
+    it('has no checkbox when there is nothing to print', () => {
+        const wrapper = mountWithPlugins(NutritionInfo, { props: { nutrition: {} } });
+
+        expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false);
+    });
+
     it('throws when no nutrition prop is given', () => {
         // current behavior: the prop default `() => {}` returns undefined, not an empty object
         vi.spyOn(console, 'warn').mockImplementation(() => {});

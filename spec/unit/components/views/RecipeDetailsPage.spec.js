@@ -37,7 +37,10 @@ async function mountPage(selectedRecipe, state = {}) {
 }
 
 describe('RecipeDetailsPage', () => {
-    beforeEach(() => sessionStorage.clear());
+    beforeEach(() => {
+        sessionStorage.clear();
+        localStorage.clear();
+    });
 
     it('loads the recipe from the route id on mount', async () => {
         const { store } = await mountPage(null);
@@ -107,8 +110,29 @@ describe('RecipeDetailsPage', () => {
         await wrapper.find('button[aria-label="Print"]').trigger('click');
 
         expect(print).toHaveBeenCalledOnce();
-        expect(wrapper.findComponent({ name: 'RecipeSheet' }).props()).toEqual({ recipe, scale: 2 });
+        expect(wrapper.findComponent({ name: 'RecipeSheet' }).props()).toEqual({ recipe, scale: 2, withNutrition: false });
         print.mockRestore();
+    });
+
+    it('remembers whether to print the nutrition, until it is turned off', async () => {
+        const nutrition = wrapper => wrapper.findComponent({ name: 'NutritionInfo' });
+        const printsIt = wrapper => wrapper.findComponent({ name: 'RecipeSheet' }).props('withNutrition');
+        const { wrapper } = await mountPage(recipe);
+
+        nutrition(wrapper).vm.$emit('update:printed', true);
+        await flushPromises();
+        expect(printsIt(wrapper)).toBe(true);
+        wrapper.unmount();
+
+        const { wrapper: reopened } = await mountPage(recipe);
+        expect(nutrition(reopened).props('printed')).toBe(true);
+        expect(printsIt(reopened)).toBe(true);
+        nutrition(reopened).vm.$emit('update:printed', false);
+        await flushPromises();
+        reopened.unmount();
+
+        const { wrapper: again } = await mountPage(recipe);
+        expect(printsIt(again)).toBe(false);
     });
 
     describe('cook mode', () => {

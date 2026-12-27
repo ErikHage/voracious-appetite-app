@@ -1,4 +1,4 @@
-import { expectCount, expectEach, expectEqual } from './assertions';
+import { expectChecked, expectCount, expectEach, expectEqual } from './assertions';
 import { cardTitled, rowTexts } from './cards';
 
 const nutrients = ['Serving Size', 'Calories', 'Fats (g)', 'Carbs (g)', 'Sugars (g)', 'Protein (g)'];
@@ -25,6 +25,15 @@ export function createNutritionInfoDriver(page) {
             const [[, servingSize], ...amounts] = rows;
             expectEach([servingSize], isServingSizeOrUnknown, 'a number with an optional unit, or ---', what);
             expectEach(amounts.map(([, amount]) => amount), isAmountOrUnknown, 'a number or ---', what);
+        },
+
+        async includeWhenPrinting() {
+            const what = 'including the nutrition when printing';
+            const checkbox = card.getByRole('checkbox', { name: 'Include when printing', exact: true });
+
+            await expectChecked(checkbox, false, `${what}: before`);
+            await checkbox.click();
+            await expectChecked(checkbox, true, what);
         },
     };
 }

@@ -25,15 +25,10 @@ What the app saves (favourites, recently viewed, the shopping list, choices) sta
 New buttons on a recipe's page (Copy, Share, the heart, Add to shopping list) are icons with a tooltip and a
 label for screen readers, as Print is. Only Cook has its word.
 
-### 3. Nutrition on the printed sheet
-
-An "Include when printing" checkbox on the Nutrition card. It is off at first, and remembered. The browser's own
-print command follows it too. It prints as one line, labelled per serving, to help keep the sheet to one page.
-
 ### 4. Copy a recipe as text
 
-The same content as the printed sheet, at the scale shown, without ticks. Nutrition is in it only when the
-checkbox above is ticked. A short "Recipe copied" message confirms it.
+The same content as the printed sheet, at the scale shown, without ticks. Nutrition is in it only when
+"Include when printing" is ticked. A short "Recipe copied" message confirms it.
 
 ### 5. Step timers
 

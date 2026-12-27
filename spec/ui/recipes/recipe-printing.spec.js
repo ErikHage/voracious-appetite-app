@@ -12,6 +12,17 @@ test.describe('Printing a recipe', () => {
         await recipeDetailsPage.sheet.print();
 
         await recipeDetailsPage.sheet.checkPrints('recipe: chosen');
+        await recipeDetailsPage.sheet.checkNutrition('expect: left out');
+    });
+
+    test('prints the nutrition once chosen, and remembers the choice', async ({ recipeDetailsPage }) => {
+        await recipeDetailsPage.nutrition.includeWhenPrinting();
+        await recipeDetailsPage.reload();
+        await recipeDetailsPage.checkShows('recipe: chosen');
+
+        await recipeDetailsPage.sheet.print();
+
+        await recipeDetailsPage.sheet.checkNutrition('expect: included');
     });
 
     test('prints the recipe at the scale shown', async ({ recipeDetailsPage }) => {

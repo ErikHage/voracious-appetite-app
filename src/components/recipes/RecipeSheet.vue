@@ -19,6 +19,7 @@
       <ol>
         <li v-for="(step, index) in recipe.steps" :key="index">{{ step.text }}</li>
       </ol>
+      <p v-if="nutritionLine" class="recipe-sheet__nutrition">{{ nutritionLine }}</p>
       <p v-if="sourceText" class="recipe-sheet__source">Source: {{ sourceText }}</p>
     </article>
   </teleport>
@@ -26,6 +27,7 @@
 
 <script>
 import measurements from "@/utils/measurements";
+import {nutritionText} from "@/utils/nutrition-text";
 
 export default {
   name: "RecipeSheet",
@@ -40,6 +42,11 @@ export default {
       type: Number,
       default: 1,
     },
+    // Whether to print the nutrition, which is left out to save room
+    withNutrition: {
+      type: Boolean,
+      default: false,
+    },
   },
 
   computed: {
@@ -51,6 +58,10 @@ export default {
           .map(([label, amount]) => ({ label, text: `${amount.value} ${amount.kind}` }));
 
       return this.scale === 1 ? facts : [...facts, { label: 'Scale', text: `${this.scale}×` }];
+    },
+
+    nutritionLine() {
+      return this.withNutrition ? nutritionText(this.recipe.nutrition) : '';
     },
 
     // The address in full, as nobody can click paper
@@ -136,10 +147,15 @@ export default {
     break-inside: avoid;
   }
 
+  .recipe-sheet__nutrition,
   .recipe-sheet__source {
     margin: 12pt 0 0;
     font-size: 9pt;
     overflow-wrap: anywhere;
+  }
+
+  .recipe-sheet__nutrition + .recipe-sheet__source {
+    margin-top: 3pt;
   }
 
   .recipe-sheet ol li + li {

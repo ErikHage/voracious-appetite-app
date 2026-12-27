@@ -16,5 +16,12 @@ export function createNutritionInfo(world, driver) {
 
             await driver.showsEveryNutrient();
         },
+
+        /** Ticks "Include when printing". No parameters. */
+        async includeWhenPrinting(...args) {
+            parseDslArgs(args, {});
+
+            await driver.includeWhenPrinting();
+        },
     };
 }

@@ -8,17 +8,25 @@
         </tr>
       </template>
     </fr-table>
+    <fr-checkbox
+        v-if="canPrint"
+        :model-value="printed"
+        label="Include when printing"
+        @update:model-value="$emit('update:printed', $event)"
+    />
   </fr-card>
 </template>
 
 <script>
-import {FrCard, FrTable} from "@feral-auth/vue-components";
+import {FrCard, FrCheckbox, FrTable} from "@feral-auth/vue-components";
+import {nutritionText} from "@/utils/nutrition-text";
 
 export default {
   name: "NutritionInfo",
 
   components: {
     FrCard,
+    FrCheckbox,
     FrTable,
   },
 
@@ -27,9 +35,21 @@ export default {
       type: Object,
       default: () => {},
     },
+    // v-model:printed: whether the printed sheet has it too
+    printed: {
+      type: Boolean,
+      default: false,
+    },
   },
 
+  emits: ['update:printed'],
+
   computed: {
+    // Nothing known is nothing to print
+    canPrint() {
+      return nutritionText(this.nutrition) !== '';
+    },
+
     servingSize() {
       const servingSize = this.nutrition.servingSize;
 

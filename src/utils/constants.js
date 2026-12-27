@@ -11,5 +11,8 @@ export const recipeDraftStorageKey = 'voracious-appetite.recipeDraft';
 // One entry per recipe: this, a dot, and the recipe's id
 export const recipeTicksStorageKey = 'voracious-appetite.recipeTicks';
 
+// 'true' when the printed sheet is to have the nutrition
+export const printNutritionStorageKey = 'voracious-appetite.printNutrition';
+
 // The id of the recipe that "Surprise me" opened last
 export const lastSurpriseStorageKey = 'voracious-appetite.lastSurprise';

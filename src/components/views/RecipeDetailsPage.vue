@@ -52,6 +52,7 @@
               :yield="selectedRecipe.yield"
           />
           <NutritionInfo
+              v-model:printed="printNutrition"
               class="flex-grow-1"
               :nutrition="selectedRecipe.nutrition"/>
         </fr-col>
@@ -80,7 +81,7 @@
           :ticked-steps="ticks.steps"
           @update:ticked-ingredients="tick({ ingredients: $event })"
           @update:ticked-steps="tick({ steps: $event })"/>
-      <RecipeSheet :recipe="selectedRecipe" :scale="selectedRecipeScale"/>
+      <RecipeSheet :recipe="selectedRecipe" :scale="selectedRecipeScale" :with-nutrition="printNutrition"/>
     </template>
     <!-- Stays until a load succeeds -->
     <fr-alert v-else-if="selectedRecipeError" color="danger" class="mx-auto" max-width="600">
@@ -106,6 +107,7 @@ import {
   vFrTooltip,
 } from "@feral-auth/vue-components";
 import {useCommonStore} from "@/store";
+import {printNutritionStorageKey} from "@/utils/constants";
 import {listsOf, loadTicks, noTicks, saveTicks} from "@/utils/recipe-ticks";
 import CookMode from "@/components/recipes/CookMode.vue";
 import TimeAndYield from "@/components/recipes/TimeAndYield.vue";
@@ -149,6 +151,8 @@ export default {
       scales: [1, 2, 3],
       // Whether cook mode is open
       cooking: false,
+      // Whether the printed sheet has the nutrition, remembered for every recipe
+      printNutrition: localStorage.getItem(printNutritionStorageKey) === 'true',
       // What has been ticked off while cooking, kept for this visit
       ticks: noTicks(),
       // The lists they are ticks on, as the recipe loaded
@@ -221,6 +225,14 @@ export default {
   },
 
   watch: {
+    printNutrition(isPrinted) {
+      if (isPrinted) {
+        localStorage.setItem(printNutritionStorageKey, 'true');
+      } else {
+        localStorage.removeItem(printNutritionStorageKey);
+      }
+    },
+
     // The router keeps this page when only the recipe changes (a pick in the
     // command palette), so mounting alone would leave the last recipe shown.
     // Leaving the page drops the id before it unmounts: nothing to load then

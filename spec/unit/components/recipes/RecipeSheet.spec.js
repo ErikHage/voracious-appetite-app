@@ -37,11 +37,23 @@ describe('RecipeSheet', () => {
         expect(textsOf(sheet, 'ol li')).toEqual(['Brown the beef.', 'Simmer.']);
     });
 
-    it('leaves out the keywords and the nutrition', () => {
+    it('leaves out the keywords, and the nutrition unless asked for it', () => {
         const sheet = mountSheet();
 
         expect(sheet.textContent).not.toContain('winter');
         expect(sheet.textContent).not.toContain('450');
+    });
+
+    it('has the nutrition when asked for it', () => {
+        const sheet = mountSheet({ withNutrition: true });
+
+        expect(textsOf(sheet, '.recipe-sheet__nutrition')).toEqual(['Nutrition per serving: 450 calories']);
+    });
+
+    it('has no nutrition line for a recipe that gives none', () => {
+        const sheet = mountSheet({ recipe: { ...recipe, nutrition: {} }, withNutrition: true });
+
+        expect(sheet.querySelector('.recipe-sheet__nutrition')).toBeNull();
     });
 
     it('names the scale when it is not 1', () => {

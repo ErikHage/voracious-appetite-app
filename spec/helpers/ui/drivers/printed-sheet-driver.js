@@ -4,6 +4,7 @@ import { expectEach, expectHidden, expectText, expectTexts, expectThat, expectVi
 export function createPrintedSheetDriver(page) {
     const sheet = page.locator('.recipe-sheet');
     const heading = sheet.getByRole('heading', { level: 1 });
+    const nutrition = sheet.getByText(/^Nutrition per serving/);
     const facts = sheet.locator('.recipe-sheet__facts');
 
     return {
@@ -38,6 +39,22 @@ export function createPrintedSheetDriver(page) {
                 expectThat(texts.length > 0, `items in its ${list}`, 'none', what);
                 expectEach(texts, text => text !== '', 'worded', what);
             }
+        },
+
+        async printsNutrition() {
+            const what = 'printing the nutrition';
+
+            await expectVisible(nutrition, what);
+            // A serving size only when it is not simply one serving
+            await expectText(nutrition, /^Nutrition per serving( \(.+\))?: \d\S* calories, .*\d g protein$/, what);
+        },
+
+        async printsNoNutrition() {
+            const what = 'printing without the nutrition';
+
+            // The control: there is a sheet to have it
+            await expectVisible(heading, what);
+            await expectHidden(nutrition, what);
         },
 
         /** `unscaledYield` is `{ value, kind }`; `scaledSteps` the texts the service sent at `scale`. */
