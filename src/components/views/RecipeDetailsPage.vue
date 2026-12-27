@@ -149,6 +149,7 @@ import {printNutritionStorageKey} from "@/utils/constants";
 import {listsOf, loadTicks, noTicks, saveTicks} from "@/utils/recipe-ticks";
 import {scaleIn, scales, withScale} from "@/utils/recipe-link";
 import {recipeText} from "@/utils/recipe-text";
+import {copyText, shareLink} from "@/utils/sharing";
 import CookMode from "@/components/recipes/CookMode.vue";
 import TimeAndYield from "@/components/recipes/TimeAndYield.vue";
 import IngredientsList from "@/components/recipes/IngredientsList.vue";
@@ -279,50 +280,21 @@ export default {
       window.print();
     },
 
-    // What the sheet would print. A browser can refuse the clipboard
+    // What the sheet would print
     async copyRecipe() {
       const text = recipeText(this.selectedRecipe, {
         scale: this.selectedRecipeScale,
         withNutrition: this.printNutrition,
       });
-      try {
-        await navigator.clipboard.writeText(text);
-        useToast().success('Recipe copied');
-      } catch (err) {
-        console.error(err);
-        useToast().danger('Unable to copy this recipe');
-      }
+      await copyText(text, { copied: 'Recipe copied', failed: 'Unable to copy this recipe' });
     },
 
-    // By the phone's own share sheet. A computer can have one too, but there
-    // a copied link is quicker
     async shareRecipe() {
-      const { recipeName } = this.selectedRecipe;
-      // The scale shown, which the address may still be catching up with
-      const { href } = this.$router.resolve({
-        path: this.$route.path,
-        query: withScale({}, this.selectedRecipeScale),
+      await shareLink(this.$router, {
+        title: this.selectedRecipe.recipeName,
+        // The scale shown, which the address may still be catching up with
+        to: { path: this.$route.path, query: withScale({}, this.selectedRecipeScale) },
       });
-      const url = new URL(href, window.location.origin).href;
-      if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
-        try {
-          await navigator.share({ title: recipeName, url });
-          return;
-        } catch (err) {
-          // Closed without choosing: nothing went wrong
-          if (err.name === 'AbortError') {
-            return;
-          }
-          console.error(err);
-        }
-      }
-      try {
-        await navigator.clipboard.writeText(url);
-        useToast().success('Link copied');
-      } catch (err) {
-        console.error(err);
-        useToast().danger('Unable to copy the link');
-      }
     },
 
     async scaleRecipe(scale) {
