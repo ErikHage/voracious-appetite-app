@@ -26,14 +26,12 @@ What the app saves (the shopping list, choices) stays in the browser's
 A new button on a recipe's page (Add to shopping list) is an icon with a tooltip and a label for screen
 readers, as the heart, Share, Print and Copy as text are. Only Cook has its word.
 
-### 9. Keywords and ingredient names in the recipe list, in recipes-service
-
-`GET /recipes` gives each recipe's `keywords` and the names of its ingredients. It only adds fields, so the
-app before this keeps working. Deploy it before the next two features ship.
-
 ### 10. Keyword filter
 
 A searchable picker beside the search on the recipe list.
+
+This and "What can I make?" need the `keywords` and `ingredientNames` that recipes-service gives in
+`GET /recipes`. Deploy that service first.
 
 - It takes several keywords, and shows how many recipes each has, most used first.
 - A recipe must have every keyword chosen, and match the search text too.
