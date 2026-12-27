@@ -19,6 +19,8 @@ The app is served at http://localhost:5175/apps/voracious-appetite/. Logs are wr
 
 ## The recipe list
 
+**Keywords** narrows the list to the recipes that have every keyword chosen, and match the search too. Each keyword shows how many recipes have it, most used first. The choice lasts for the visit. It needs a recipes-service that sends `keywords` in `GET /recipes`; with an older one the list works, but the picker is empty.
+
 **Favourites only** narrows the list, and a search in it, to the recipes with a heart. It lasts for the visit, as the search does.
 
 ## A recipe's page

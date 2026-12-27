@@ -2,14 +2,14 @@ import { createTestingPinia } from '@pinia/testing';
 import { mountWithPlugins } from '../../../helpers/mount';
 import RecipesPage from '@/components/views/RecipesPage.vue';
 import { useCommonStore } from '@/store';
-import { recipeFilterStorageKey } from '@/utils/constants';
+import { keywordFilterStorageKey, recipeFilterStorageKey } from '@/utils/constants';
 
 // filterMatchString as recipes-service builds it: the name's words, then the
 // keywords, joined with '.' and lowercased
 const recipes = [
-    { recipeId: '2', recipeName: 'Lentil Soup', filterMatchString: 'lentil.soup.vegan' },
-    { recipeId: '1', recipeName: 'Beef Stew', filterMatchString: 'beef.stew.comfort' },
-    { recipeId: '3', recipeName: 'Apple Pie', filterMatchString: 'apple.pie.dessert.vegan' },
+    { recipeId: '2', recipeName: 'Lentil Soup', filterMatchString: 'lentil.soup.vegan', keywords: ['vegan'] },
+    { recipeId: '1', recipeName: 'Beef Stew', filterMatchString: 'beef.stew.comfort', keywords: ['comfort'] },
+    { recipeId: '3', recipeName: 'Apple Pie', filterMatchString: 'apple.pie.dessert.vegan', keywords: ['dessert', 'vegan'] },
 ];
 
 function mountPage(state = {}, favourites = []) {
@@ -175,6 +175,93 @@ describe('RecipesPage', () => {
             await reopened.findComponent({ name: 'FrToggleSwitch' }).find('input').setValue(false);
 
             expect(recipeNames(mountPage({}, ['2']).wrapper)).toHaveLength(3);
+        });
+    });
+
+    describe('keyword filter', () => {
+        const picker = wrapper => wrapper.findComponent({ name: 'FrAutocomplete' });
+        const choose = (wrapper, ...keywords) => picker(wrapper).vm.$emit('update:modelValue', keywords);
+        const emptyText = wrapper => wrapper.find('.fr-table__empty').text();
+
+        it('offers the keywords of every recipe, whatever the list is narrowed to', async () => {
+            const { wrapper } = mountPage();
+            await choose(wrapper, 'comfort');
+
+            expect(picker(wrapper).props('options')).toEqual([
+                { keyword: 'vegan', count: 2 },
+                { keyword: 'comfort', count: 1 },
+                { keyword: 'dessert', count: 1 },
+            ]);
+        });
+
+        it('finds a keyword by part of it, ignoring case and spaces around it, but not by its count', () => {
+            const matches = picker(mountPage().wrapper).props('filter');
+
+            expect(matches(' DESS ', { keyword: 'dessert', count: 1 })).toBe(true);
+            expect(matches('1', { keyword: 'dessert', count: 1 })).toBe(false);
+        });
+
+        it('lists the recipes that have every keyword, sorted by name', async () => {
+            const { wrapper } = mountPage();
+
+            await choose(wrapper, 'vegan');
+            expect(recipeNames(wrapper)).toEqual(['Apple Pie', 'Lentil Soup']);
+
+            await choose(wrapper, 'vegan', 'dessert');
+            expect(recipeNames(wrapper)).toEqual(['Apple Pie']);
+            expect(wrapper.text()).toContain('Showing 1 of 3 recipes');
+        });
+
+        it('narrows the search and the favourites', async () => {
+            const { wrapper } = mountPage({}, ['1', '2']);
+            await choose(wrapper, 'vegan');
+
+            await wrapper.find('#filter-recipes').setValue('pie');
+            expect(recipeNames(wrapper)).toEqual(['Apple Pie']);
+
+            await wrapper.find('#filter-recipes').setValue('');
+            await wrapper.findComponent({ name: 'FrToggleSwitch' }).find('input').setValue(true);
+            expect(recipeNames(wrapper)).toEqual(['Lentil Soup']);
+        });
+
+        it('says what left the list empty', async () => {
+            const { wrapper } = mountPage();
+            await choose(wrapper, 'dessert', 'comfort');
+            expect(emptyText(wrapper)).toBe('No recipe has every keyword');
+
+            await wrapper.find('#filter-recipes').setValue('pie');
+            expect(emptyText(wrapper)).toBe('No recipe matches the search and has every keyword');
+
+            await wrapper.find('#filter-recipes').setValue('');
+            await wrapper.findComponent({ name: 'FrToggleSwitch' }).find('input').setValue(true);
+            expect(emptyText(wrapper)).toBe('No favourite has every keyword');
+        });
+
+        it('lasts for the visit, until the keywords are removed', async () => {
+            await choose(mountPage().wrapper, 'dessert');
+
+            const { wrapper } = mountPage();
+            expect(picker(wrapper).props('modelValue')).toEqual(['dessert']);
+            expect(recipeNames(wrapper)).toEqual(['Apple Pie']);
+
+            await choose(wrapper);
+            expect(sessionStorage.getItem(keywordFilterStorageKey)).toBeNull();
+            expect(recipeNames(mountPage().wrapper)).toHaveLength(3);
+        });
+
+        it.each(['["dessert"', '"dessert"', 'null'])('starts with none when %s is saved', (saved) => {
+            sessionStorage.setItem(keywordFilterStorageKey, saved);
+
+            const { wrapper } = mountPage();
+
+            expect(picker(wrapper).props('modelValue')).toEqual([]);
+            expect(recipeNames(wrapper)).toHaveLength(3);
+        });
+
+        it('still lists the recipes when the service sends no keywords', () => {
+            const older = recipes.map(({ keywords, ...recipe }) => recipe);
+
+            expect(recipeNames(mountPage({ recipes: older }).wrapper)).toHaveLength(3);
         });
     });
 

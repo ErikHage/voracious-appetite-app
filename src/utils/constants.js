@@ -18,6 +18,9 @@ export const printNutritionStorageKey = 'voracious-appetite.printNutrition';
 export const favouritesStorageKey = 'voracious-appetite.favourites';
 export const recentlyViewedStorageKey = 'voracious-appetite.recentlyViewed';
 
+// The keywords the recipe list is narrowed to, as a JSON list
+export const keywordFilterStorageKey = 'voracious-appetite.keywordFilter';
+
 // 'true' when the recipe list shows only the favourites
 export const favouritesOnlyStorageKey = 'voracious-appetite.favouritesOnly';
 

@@ -4,6 +4,7 @@ import { alias, screen } from '../params';
 import { createCommandPalette } from '../components/command-palette';
 import { createBreadcrumbs } from '../components/breadcrumbs';
 import { createNav } from '../components/nav';
+import { createRecipeKeywords } from '../components/recipe-keywords';
 import { createRecipeSearch } from '../components/recipe-search';
 import { createTimers } from '../components/timers';
 
@@ -24,6 +25,9 @@ export function createRecipesPage(world, driver) {
 
         /** The search box above the list. */
         search: createRecipeSearch(world, world.drivers.recipeSearch),
+
+        /** The keyword picker beside it. */
+        keywords: createRecipeKeywords(world, world.drivers.recipeKeywords),
 
         /**
          * Opens the page and waits for it to show, on optional
@@ -73,17 +77,20 @@ export function createRecipesPage(world, driver) {
         /**
          * Names a recipe from the list, for later steps: `recipe` (the alias)
          * and optional `words: any | several` (how many words its name must
-         * have; default `any`). The first listed recipe that fits, and isn't
-         * chosen yet, is chosen.
+         * have; default `any`) and `keywords: any | several` (`several` of
+         * them, which some other recipe has only in part; default `any`). The
+         * first listed recipe that fits, and isn't chosen yet, is chosen.
          */
         async chooseRecipe(...args) {
             const params = parseDslArgs(args, {
                 recipe: alias(),
                 words: optional().allowedValues('any', 'several').withDefault('any'),
+                keywords: optional().allowedValues('any', 'several').withDefault('any'),
             });
 
             world.nameRecipe(params.recipe, await driver.chooseRecipe({
                 severalWords: params.words === 'several',
+                severalKeywords: params.keywords === 'several',
                 except: world.recipesNamed(),
             }));
         },
@@ -106,6 +113,20 @@ export function createRecipesPage(world, driver) {
             const params = parseDslArgs(args, { recipe: alias() });
 
             await driver.searchFound(world.recipeNamed(params.recipe));
+        },
+
+        /** The keyword picker offers each keyword with its number of recipes, most used first. No parameters. */
+        async checkOffersKeywordsMostUsedFirst(...args) {
+            parseDslArgs(args, {});
+
+            await world.drivers.recipeKeywords.offers(driver.keywordsMostUsedFirst());
+        },
+
+        /** `recipe`: the list is exactly the recipes that have every keyword it has, sorted by name. */
+        async checkListsOnlyRecipesWithKeywordsOf(...args) {
+            const params = parseDslArgs(args, { recipe: alias() });
+
+            await driver.listsOnlyRecipesWithKeywords(world.recipeNamed(params.recipe).keywords);
         },
 
         /** The search left nothing in the list. No parameters. */

@@ -10,6 +10,7 @@ import { createCopiedTextDriver } from './copied-text-driver';
 import { createPrintedSheetDriver } from './printed-sheet-driver';
 import { createRecipeDetailsPageDriver } from './recipe-details-page-driver';
 import { createRecipeEditorPageDriver } from './recipe-editor-page-driver';
+import { createRecipeKeywordsDriver } from './recipe-keywords-driver';
 import { createRecipeSearchDriver } from './recipe-search-driver';
 import { createRecipesPageDriver } from './recipes-page-driver';
 import { createSharedLinkDriver } from './shared-link-driver';
@@ -32,6 +33,7 @@ export function createDrivers(page) {
         recipeDetailsPage: createRecipeDetailsPageDriver(page),
         recipeEditorPage: createRecipeEditorPageDriver(page),
         recipesPage: createRecipesPageDriver(page),
+        recipeKeywords: createRecipeKeywordsDriver(page),
         recipeSearch: createRecipeSearchDriver(page),
         sharedLink: createSharedLinkDriver(page),
         timeAndYield: createTimeAndYieldDriver(page),

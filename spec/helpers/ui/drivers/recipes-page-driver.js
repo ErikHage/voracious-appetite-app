@@ -11,10 +11,14 @@ import {
     expectVisible,
 } from './assertions';
 import { openOn, urlOf } from './screens';
+import { recipesServiceUrl } from '../setup/config';
 
 // The app's sort rule, re-stated rather than imported from src/, so a change
 // to it breaks this test instead of silently agreeing with it
 const byName = (a, b) => a.localeCompare(b);
+
+// So is its rule for a recipe to have the keywords chosen
+const hasEvery = (keywords, recipe) => keywords.every(keyword => recipe.keywords.includes(keyword));
 
 /**
  * The recipe list page, as Playwright sees it. Owns the locators and every
@@ -35,6 +39,14 @@ export function createRecipesPageDriver(page) {
     const favouritesOnly = page.getByRole('checkbox', { name: 'Favourites only', exact: true });
     const counter = page.getByText(/^Showing \d+ of \d+ recipes$/);
 
+    // The list as recipes-service sent it when the page was opened
+    let summaries = [];
+
+    // Others share some of its keywords but not all, so a list of the recipes
+    // with any of them is longer than one of those with every one
+    const hasSeveralKeywords = ({ keywords }) => keywords.length > 1
+        && summaries.some(other => keywords.some(keyword => other.keywords.includes(keyword)) && !hasEvery(keywords, other));
+
     async function listedNames(what) {
         // Waits for the recipes to load before reading them
         await expectNotEmpty(recipeRows, what);
@@ -54,7 +66,10 @@ export function createRecipesPageDriver(page) {
 
     return {
         async open(screen) {
+            const answered = page.waitForResponse(`${recipesServiceUrl}/recipes`);
+
             await openOn(page, screen, 'recipes');
+            summaries = await (await answered).json();
             await expectVisible(heading, 'opening the recipes page');
         },
 
@@ -88,16 +103,37 @@ export function createRecipesPageDriver(page) {
             await expectVisible(table.getByText(/^No favourites yet/), what);
         },
 
-        /** Returns `{ name }` for the first listed recipe that fits, and is none of `except`. */
-        async chooseRecipe({ severalWords, except }) {
-            const what = `choosing a recipe${severalWords ? ' with several words in its name' : ''}`;
-            const name = (await listedNames(what))
-                .filter(listed => !except.some(({ name: chosen }) => chosen === listed))
-                .find(listed => !severalWords || listed.includes(' '));
+        /** Returns `{ name, keywords }` for the first listed recipe that fits, and is none of `except`. */
+        async chooseRecipe({ severalWords, severalKeywords, except }) {
+            const what = `choosing a recipe${severalWords ? ' with several words in its name' : ''}${severalKeywords ? ' with several keywords' : ''}`;
+            const chosen = (await listedNames(what))
+                .filter(listed => !except.some(({ name }) => name === listed))
+                .filter(listed => !severalWords || listed.includes(' '))
+                .map(listed => summaries.find(({ recipeName }) => recipeName === listed))
+                .find(recipe => !severalKeywords || hasSeveralKeywords(recipe));
 
-            expectThat(name !== undefined, 'a recipe in the list that fits', 'none did', what);
+            expectThat(chosen !== undefined, 'a recipe in the list that fits', 'none did', what);
 
-            return { name };
+            return { name: chosen.recipeName, keywords: chosen.keywords };
+        },
+
+        /** Every keyword as `{ keyword, count }`, by the app's rule: most used first, then by name. */
+        keywordsMostUsedFirst() {
+            const all = summaries.flatMap(({ keywords }) => [...new Set(keywords)]);
+
+            return [...new Set(all)]
+                .map(keyword => ({ keyword, count: all.filter(other => other === keyword).length }))
+                .sort((a, b) => b.count - a.count || byName(a.keyword, b.keyword));
+        },
+
+        async listsOnlyRecipesWithKeywords(keywords) {
+            const what = `listing the recipes with the keywords ${keywords.join(', ')}`;
+            const expected = summaries.filter(recipe => hasEvery(keywords, recipe))
+                .map(({ recipeName }) => recipeName)
+                .sort(byName);
+
+            await expectTexts(recipeRows, expected, what);
+            await expectText(counter, `Showing ${expected.length} of ${summaries.length} recipes`, what);
         },
 
         async listsEveryRecipeByName() {
