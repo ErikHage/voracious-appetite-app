@@ -10,6 +10,7 @@ import { createIngredientsList } from '../components/ingredients-list';
 import { createNutritionInfo } from '../components/nutrition-info';
 import { createPreparationSteps } from '../components/preparation-steps';
 import { createPrintedSheet } from '../components/printed-sheet';
+import { createSharedLink } from '../components/shared-link';
 import { createTimeAndYield } from '../components/time-and-yield';
 import { createTimers } from '../components/timers';
 
@@ -33,6 +34,7 @@ export function createRecipeDetailsPage(world, driver) {
         cookMode: createCookMode(world, drivers.cookMode),
         copiedText: createCopiedText(world, drivers.copiedText),
         sheet: createPrintedSheet(world, drivers.printedSheet),
+        sharedLink: createSharedLink(world, drivers.sharedLink),
         timers: createTimers(world, drivers.timers),
 
         /** `recipe`: the page shows that recipe. */
@@ -82,11 +84,18 @@ export function createRecipeDetailsPage(world, driver) {
                 world.scalingOf(params.recipe).unscaledYield);
         },
 
-        /** `button` (Print | Copy as text): pointing at that icon shows its name. */
+        /** `button` (Share | Print | Copy as text): pointing at that icon shows its name. */
         async checkNamesIcon(...args) {
             const params = parseDslArgs(args, { button: iconButton() });
 
             await driver.namesIcon(params.button);
+        },
+
+        /** Presses the browser's back button. No parameters. */
+        async goBack(...args) {
+            parseDslArgs(args, {});
+
+            await driver.goBack();
         },
 
         /** Reloads the page in the browser. No parameters. */

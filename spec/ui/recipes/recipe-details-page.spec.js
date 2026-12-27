@@ -46,6 +46,7 @@ test.describe('Recipe details page', () => {
         await recipesPage.chooseRecipe('recipe: chosen');
         await recipesPage.openRecipe('recipe: chosen');
 
+        await recipeDetailsPage.checkNamesIcon('button: Share');
         await recipeDetailsPage.checkNamesIcon('button: Print');
         await recipeDetailsPage.checkNamesIcon('button: Copy as text');
     });

@@ -111,6 +111,10 @@ export function createRecipeDetailsPageDriver(page) {
             await expectVisible(tooltip, what);
         },
 
+        async goBack() {
+            await page.goBack();
+        },
+
         async reload() {
             await page.reload();
         },

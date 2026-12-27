@@ -21,7 +21,7 @@ const recipe = {
     steps: [{ text: 'Brown the beef.' }],
 };
 
-async function mountPage(selectedRecipe, state = {}) {
+async function mountPage(selectedRecipe, state = {}, { path = '/recipes/42', scaling } = {}) {
     const router = createRouter({
         history: createMemoryHistory(),
         routes: [
@@ -29,10 +29,15 @@ async function mountPage(selectedRecipe, state = {}) {
             { path: '/recipes/:recipeId', name: 'recipe-details', component: { render: () => null } },
         ],
     });
-    router.push('/recipes/42');
+    router.push(path);
     await router.isReady();
 
     const pinia = createTestingPinia({ initialState: { common: { selectedRecipe, ...state } } });
+    // How the store answers a scale chosen, from the first load on
+    if (scaling) {
+        const store = useCommonStore(pinia);
+        store.scaleSelectedRecipe.mockImplementation(async (id, scale) => scaling(store, scale));
+    }
     const wrapper = mountWithPlugins(RecipeDetailsPage, {
         global: { plugins: [pinia, router] },
     });
@@ -137,6 +142,153 @@ describe('RecipeDetailsPage', () => {
 
         const { wrapper: again } = await mountPage(recipe);
         expect(printsIt(again)).toBe(false);
+    });
+
+    describe('the scale in the address', () => {
+        const works = (store, scale) => { store.selectedRecipeScale = scale; };
+        const fails = (store) => { store.selectedRecipeScaleError = 'failed'; };
+        // A navigation outlasts a flush of promises
+        const addressIs = (router, path) => vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe(path));
+        const scaleShown = wrapper => wrapper.findComponent({ name: 'FrSelect' }).props('modelValue');
+        const choose = async (wrapper, scale) => {
+            wrapper.findComponent({ name: 'FrSelect' }).vm.$emit('update:modelValue', scale);
+            await flushPromises();
+        };
+
+        it('is the one the recipe opens at', async () => {
+            const { wrapper, router, store } = await mountPage(recipe, {}, { path: '/recipes/42?scale=2', scaling: works });
+
+            expect(store.scaleSelectedRecipe.mock.calls).toEqual([['42', 2]]);
+            expect(scaleShown(wrapper)).toBe(2);
+            await addressIs(router, '/recipes/42?scale=2');
+        });
+
+        it.each(['4', '0', '1.5', 'two', '', '1'])('of "%s" opens it at 1x, and is taken out', async (scale) => {
+            const { wrapper, router, store } = await mountPage(recipe, {}, { path: `/recipes/42?scale=${scale}`, scaling: works });
+
+            expect(store.scaleSelectedRecipe).not.toHaveBeenCalled();
+            expect(scaleShown(wrapper)).toBe(1);
+            await addressIs(router, '/recipes/42');
+        });
+
+        it('follows the scale chosen, and leaves nothing to go back through', async () => {
+            const { wrapper, router } = await mountPage(recipe, {}, { scaling: works });
+            const replace = vi.spyOn(router, 'replace');
+
+            await choose(wrapper, 3);
+            await addressIs(router, '/recipes/42?scale=3');
+            await choose(wrapper, 1);
+            await addressIs(router, '/recipes/42');
+
+            expect(replace).toHaveBeenCalledTimes(2);
+        });
+
+        it('goes back to the scale shown when scaling fails', async () => {
+            const { wrapper, router } = await mountPage(recipe, {}, { path: '/recipes/42?scale=2', scaling: fails });
+
+            expect(scaleShown(wrapper)).toBe(1);
+            await addressIs(router, '/recipes/42');
+            expect(wrapper.find('.fr-alert').text()).toContain('Unable to scale this recipe');
+        });
+
+        it('scales the recipe when only it changes, as by a pick of the same recipe', async () => {
+            const { wrapper, router, store } = await mountPage(recipe, {}, { path: '/recipes/42?scale=2', scaling: works });
+
+            await router.push('/recipes/42');
+            await flushPromises();
+
+            expect(store.scaleSelectedRecipe).toHaveBeenLastCalledWith('42', 1);
+            expect(scaleShown(wrapper)).toBe(1);
+        });
+
+        it('is left alone by a scale that answers once another recipe is open', async () => {
+            let answer;
+            const slow = () => new Promise((resolve) => { answer = resolve; });
+            const { wrapper, router, store } = await mountPage(recipe, {}, { scaling: slow });
+            await choose(wrapper, 2);
+            await router.push('/recipes/43');
+            await flushPromises();
+
+            store.selectedRecipeScale = 2;
+            answer();
+            await flushPromises();
+
+            await addressIs(router, '/recipes/43');
+            expect(scaleShown(wrapper)).toBe(1);
+        });
+    });
+
+    describe('Share', () => {
+        const link = `${window.location.origin}/recipes/42?scale=2`;
+        let writeText;
+
+        beforeEach(() => {
+            vi.clearAllMocks();
+            writeText = vi.fn().mockResolvedValue();
+            Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        });
+
+        afterEach(() => {
+            delete navigator.share;
+            vi.unstubAllGlobals();
+            vi.restoreAllMocks();
+        });
+
+        // `share` is the browser's own, where it has one
+        async function pressShare({ share, touch }) {
+            if (share) {
+                navigator.share = share;
+            }
+            vi.stubGlobal('matchMedia', query => ({
+                matches: touch && query === '(pointer: coarse)', addEventListener() {}, removeEventListener() {},
+            }));
+            const { wrapper } = await mountPage(recipe, { selectedRecipeScale: 2 });
+            await wrapper.find('button[aria-label="Share"]').trigger('click');
+            await flushPromises();
+        }
+
+        it("opens a phone's share sheet, with the scale shown in the link", async () => {
+            const share = vi.fn().mockResolvedValue();
+
+            await pressShare({ share, touch: true });
+
+            expect(share).toHaveBeenCalledWith({ title: 'Beef Stew', url: link });
+            expect(writeText).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            ['a phone with no share sheet', { touch: true }],
+            ['a computer, even with one', { share: vi.fn(), touch: false }],
+        ])('copies the link on %s, and says so', async (_, device) => {
+            await pressShare(device);
+
+            expect(writeText).toHaveBeenCalledWith(link);
+            expect(toast.success).toHaveBeenCalledWith('Link copied');
+        });
+
+        it('does nothing more when the share sheet is closed', async () => {
+            await pressShare({ share: vi.fn().mockRejectedValue(new DOMException('closed', 'AbortError')), touch: true });
+
+            expect(writeText).not.toHaveBeenCalled();
+            expect(toast.danger).not.toHaveBeenCalled();
+        });
+
+        it('copies the link when the share sheet fails', async () => {
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+
+            await pressShare({ share: vi.fn().mockRejectedValue(new DOMException('no', 'NotAllowedError')), touch: true });
+
+            expect(toast.success).toHaveBeenCalledWith('Link copied');
+        });
+
+        it('says so when the browser refuses the clipboard', async () => {
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+            writeText.mockRejectedValue(new Error('denied'));
+
+            await pressShare({ touch: false });
+
+            expect(toast.danger).toHaveBeenCalledWith('Unable to copy the link');
+        });
     });
 
     describe('Copy as text', () => {

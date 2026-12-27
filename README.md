@@ -19,7 +19,8 @@ The app is served at http://localhost:5175/apps/voracious-appetite/. Logs are wr
 
 ## A recipe's page
 
-- **Scale** shows the recipe at 1×, 2× or 3×, as soon as one is chosen.
+- **Scale** shows the recipe at 1×, 2× or 3×, as soon as one is chosen. The address keeps it (`?scale=2`), for a reload or a bookmark.
+- **Share** (the share icon) opens a phone's share sheet with a link to the recipe at the scale shown. A computer copies the link.
 - **Print** (the printer icon) prints a one-page sheet: the name, times, yield, ingredients and steps, at the scale shown. The browser's own print command gives the same sheet. **Include when printing**, on the nutrition card, adds a line of nutrition, and is remembered.
 - **Copy as text** (the copy icon) copies what the sheet would print, as plain text.
 - **Ticks** on the ingredients and steps last until the browser tab is closed, or **Clear ticks**. They also go when an ingredient's name or a step's text has been edited since.

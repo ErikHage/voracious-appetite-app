@@ -15,6 +15,13 @@
           <fr-btn v-if="selectedRecipe.steps.length > 0" icon="mdi-chef-hat" @click="cooking = true">Cook</fr-btn>
           <!-- Below, as beside it a tooltip would cover the next control -->
           <fr-icon-btn
+              v-fr-tooltip="{ text: 'Share', location: 'bottom' }"
+              icon="mdi-share-variant"
+              label="Share"
+              size="large"
+              @click="shareRecipe"
+          />
+          <fr-icon-btn
               v-fr-tooltip="{ text: 'Print', location: 'bottom' }"
               icon="mdi-printer"
               label="Print"
@@ -117,6 +124,7 @@ import {
 import {useCommonStore} from "@/store";
 import {printNutritionStorageKey} from "@/utils/constants";
 import {listsOf, loadTicks, noTicks, saveTicks} from "@/utils/recipe-ticks";
+import {scaleIn, scales, withScale} from "@/utils/recipe-link";
 import {recipeText} from "@/utils/recipe-text";
 import CookMode from "@/components/recipes/CookMode.vue";
 import TimeAndYield from "@/components/recipes/TimeAndYield.vue";
@@ -155,9 +163,10 @@ export default {
 
   data() {
     return {
-      // The scale chosen in the select. The store holds the scale shown
-      scale: 1,
-      scales: [1, 2, 3],
+      // The scale chosen, in the select or by the address the page opened
+      // at. The store holds the scale shown
+      scale: scaleIn(this.$route.query),
+      scales,
       // Whether cook mode is open
       cooking: false,
       // Whether the printed sheet has the nutrition, remembered for every recipe
@@ -209,6 +218,12 @@ export default {
       if (this.selectedRecipe && this.$route.params.recipeId === recipeId) {
         this.tickedLists = listsOf(this.selectedRecipe);
         this.ticks = loadTicks(recipeId, this.tickedLists);
+        // Always loaded at 1x first, which is what the ticks are kept by
+        if (this.scale === 1) {
+          this.putScaleInAddress(1);
+        } else {
+          await this.scaleRecipe(this.scale);
+        }
       }
     },
 
@@ -237,13 +252,57 @@ export default {
       }
     },
 
+    // By the phone's own share sheet. A computer can have one too, but there
+    // a copied link is quicker
+    async shareRecipe() {
+      const { recipeName } = this.selectedRecipe;
+      // The scale shown, which the address may still be catching up with
+      const { href } = this.$router.resolve({
+        path: this.$route.path,
+        query: withScale({}, this.selectedRecipeScale),
+      });
+      const url = new URL(href, window.location.origin).href;
+      if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+        try {
+          await navigator.share({ title: recipeName, url });
+          return;
+        } catch (err) {
+          // Closed without choosing: nothing went wrong
+          if (err.name === 'AbortError') {
+            return;
+          }
+          console.error(err);
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        useToast().success('Link copied');
+      } catch (err) {
+        console.error(err);
+        useToast().danger('Unable to copy the link');
+      }
+    },
+
     async scaleRecipe(scale) {
+      const { recipeId } = this.$route.params;
       this.scale = scale;
-      await this.scaleSelectedRecipe(this.$route.params.recipeId, scale);
+      await this.scaleSelectedRecipe(recipeId, scale);
       // After a failure, the select goes back to the scale that is still
-      // shown. Not while a scale chosen since is loading
-      if (this.scalingStatus !== 'loading') {
+      // shown. Not while a scale chosen since is loading, nor once another
+      // recipe is open
+      if (this.scalingStatus !== 'loading' && this.$route.params.recipeId === recipeId) {
         this.scale = this.selectedRecipeScale;
+        this.putScaleInAddress(this.scale);
+      }
+    },
+
+    // So that a reload, a bookmark or the address itself keeps it. In place
+    // of the last one: the browser's back button leaves the recipe, and
+    // doesn't go through its scales
+    putScaleInAddress(scale) {
+      const query = withScale(this.$route.query, scale);
+      if (query.scale !== this.$route.query.scale) {
+        this.$router.replace({ query });
       }
     },
   },
@@ -259,13 +318,18 @@ export default {
 
     // The router keeps this page when only the recipe changes (a pick in the
     // command palette), so mounting alone would leave the last recipe shown.
-    // Leaving the page drops the id before it unmounts: nothing to load then
-    // Another recipe opens at 1x
-    '$route.params.recipeId'(recipeId) {
-      if (recipeId) {
-        this.scale = 1;
+    // Leaving the page drops the id before it unmounts: nothing to load then.
+    // Another recipe opens at the scale in its address, or 1x. So does this
+    // one, when it is picked in the palette again
+    $route(to, from) {
+      const { recipeId } = to.params;
+      const scale = scaleIn(to.query);
+      if (recipeId && recipeId !== from.params.recipeId) {
+        this.scale = scale;
         this.cooking = false;
         this.openRecipe(recipeId);
+      } else if (recipeId && scale !== this.scale) {
+        this.scaleRecipe(scale);
       }
     },
   },

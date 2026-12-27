@@ -12,6 +12,7 @@ import { createRecipeDetailsPageDriver } from './recipe-details-page-driver';
 import { createRecipeEditorPageDriver } from './recipe-editor-page-driver';
 import { createRecipeSearchDriver } from './recipe-search-driver';
 import { createRecipesPageDriver } from './recipes-page-driver';
+import { createSharedLinkDriver } from './shared-link-driver';
 import { createTimeAndYieldDriver } from './time-and-yield-driver';
 import { createTimersDriver } from './timers-driver';
 
@@ -32,6 +33,7 @@ export function createDrivers(page) {
         recipeEditorPage: createRecipeEditorPageDriver(page),
         recipesPage: createRecipesPageDriver(page),
         recipeSearch: createRecipeSearchDriver(page),
+        sharedLink: createSharedLinkDriver(page),
         timeAndYield: createTimeAndYieldDriver(page),
         timers: createTimersDriver(page),
     };

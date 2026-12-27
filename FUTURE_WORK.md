@@ -7,6 +7,7 @@
   - Crumb cake: 2.5 teaspoons of baking powder, which the steps used but the ingredients left out.
 - **Timers on a real phone.** The chime should be heard over a kitchen, and the phone should buzz. An iPhone set to
   silent may mute it.
+- **Share on a real phone.** It should open the phone's share sheet, not copy the link.
 - **Printing** on a real printer, on A4, and from a browser other than Chrome.
 
 ## Recipe sources
@@ -22,14 +23,8 @@ UI tests and a changelog entry. Remove its section here when it ships.
 What the app saves (favourites, recently viewed, the shopping list, choices) stays in the browser's
 `localStorage`. There is no login, so nothing follows a user between devices.
 
-New buttons on a recipe's page (Share, the heart, Add to shopping list) are icons with a tooltip and a label
-for screen readers, as Print and Copy as text are. Only Cook has its word.
-
-### 6. Share a link to a recipe
-
-- The scale goes in the address (`/recipes/<id>?scale=2`), and follows the scale chosen. A reload or a bookmark
-  keeps it. A scale that isn't valid opens at 1x.
-- Share opens the phone's share sheet where there is one, and copies the link elsewhere.
+New buttons on a recipe's page (the heart, Add to shopping list) are icons with a tooltip and a label for
+screen readers, as Share, Print and Copy as text are. Only Cook has its word.
 
 ### 7. Favourites and recently viewed
 
