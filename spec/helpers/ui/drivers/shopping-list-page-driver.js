@@ -1,6 +1,6 @@
-import { expectChecked, expectHidden, expectNotEmpty, expectText, expectTexts, expectThat, expectVisible } from './assertions';
+import { expectChecked, expectEqual, expectHidden, expectNotEmpty, expectText, expectTexts, expectThat, expectUrl, expectVisible } from './assertions';
 import { cardTitled } from './cards';
-import { openOn } from './screens';
+import { openOn, urlOf } from './screens';
 
 const byName = (a, b) => a.localeCompare(b);
 
@@ -20,6 +20,16 @@ export function createShoppingListPageDriver(page) {
     const newItem = items.getByRole('textbox', { name: 'Add an item', exact: true });
     const recipes = cardTitled(page, 'Recipes');
     const empty = items.getByText('Nothing on the list yet');
+
+    const toast = page.locator('.fr-snackbar-queue__toast').getByRole('status');
+    const question = page.getByRole('dialog').filter({ hasText: 'Use the shared list?' });
+    const readClipboard = () => page.evaluate(() => navigator.clipboard.readText());
+
+    async function press(name, said, what) {
+        await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+        await page.getByRole('main').getByRole('button', { name, exact: true }).click();
+        await expectText(toast.last(), said, what);
+    }
 
     const rowOf = name => rows.filter({ has: page.getByText(name, { exact: true }) });
 
@@ -110,6 +120,46 @@ export function createShoppingListPageDriver(page) {
             await expectVisible(question, what);
             await question.getByRole('button', { name: isSure ? 'Clear' : 'Cancel', exact: true }).click();
             await expectHidden(question, what);
+        },
+
+        async copyLink() {
+            await press('Share', 'Link copied', 'sharing the shopping list');
+        },
+
+        async copyText() {
+            await press('Copy as text', 'List copied', 'copying the shopping list as text');
+        },
+
+        /** The clipboard holds a title and then exactly these lines. */
+        async copiedTextLists(expected) {
+            // Windows may give its own line ends back
+            const lines = (await readClipboard()).replaceAll('\r\n', '\n').split('\n');
+
+            expectEqual(lines, ['Shopping list', ...expected.map(name => `- ${name}`)], 'the shopping list copied as text');
+        },
+
+        async openLink() {
+            const link = await readClipboard();
+
+            expectThat(link.startsWith(`${urlOf('shopping-list')}?`), 'the address of a shopping list in the app', `"${link}"`, 'opening the shared list');
+            await page.goto(link);
+        },
+
+        async answerShared(button) {
+            const what = `answering "${button}" to the shared list`;
+
+            await expectVisible(question, what);
+            await question.getByRole('button', { name: button, exact: true }).click();
+            await expectHidden(question, what);
+        },
+
+        /** It was taken in without a question, and is out of the address. */
+        async tookInShared() {
+            const what = 'taking in a shared list';
+
+            await expectText(toast.last(), 'Shared list added', what);
+            await expectHidden(question, what);
+            await expectUrl(page, urlOf('shopping-list'), what);
         },
 
         async isEmpty() {

@@ -91,6 +91,48 @@ export function createShoppingListPage(world, driver) {
             await driver.clear(params.answer === 'clear');
         },
 
+        /** Presses Share, which on a computer copies a link. No parameters. */
+        async copyLink(...args) {
+            parseDslArgs(args, {});
+
+            await driver.copyLink();
+        },
+
+        /** Opens the copied link, as someone sent it would. No parameters. */
+        async openLink(...args) {
+            parseDslArgs(args, {});
+
+            await driver.openLink();
+        },
+
+        /** `answer: add | replace | cancel`: the page asks what to do with the shared list, and gets that answer. */
+        async answerShared(...args) {
+            const params = parseDslArgs(args, { answer: outcome('add', 'replace', 'cancel') });
+
+            await driver.answerShared({ add: 'Add to mine', replace: 'Replace mine', cancel: 'Cancel' }[params.answer]);
+        },
+
+        /** The shared list was taken in with no question asked. No parameters. */
+        async checkTookInShared(...args) {
+            parseDslArgs(args, {});
+
+            await driver.tookInShared();
+        },
+
+        /** Presses Copy as text. No parameters. */
+        async copyText(...args) {
+            parseDslArgs(args, {});
+
+            await driver.copyText();
+        },
+
+        /** `items`, as `Bread, Milk`: the copied text has exactly those, in that order. */
+        async checkCopiedText(...args) {
+            const params = parseDslArgs(args, { items: required() });
+
+            await driver.copiedTextLists(namesIn(params.items));
+        },
+
         /** Nothing is on the list. No parameters. */
         async checkIsEmpty(...args) {
             parseDslArgs(args, {});

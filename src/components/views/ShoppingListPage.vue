@@ -1,18 +1,37 @@
 <template>
   <fr-page title="Shopping list">
     <template v-if="lines.length > 0" #actions>
-      <fr-confirmation-dialog
-          title="Clear the shopping list?"
-          message="This removes every recipe and item, and it cannot be undone."
-          confirm-text="Clear"
-          confirm-color="danger"
-          @confirm="clear"
-      >
-        <template #activator="{ props }">
-          <fr-btn v-bind="props" variant="text">Clear list</fr-btn>
-        </template>
-      </fr-confirmation-dialog>
+      <fr-inline gap="small" justify="end" wrap>
+        <fr-icon-btn
+            v-fr-tooltip="{ text: 'Share', location: 'bottom' }"
+            icon="mdi-share-variant"
+            label="Share"
+            size="large"
+            @click="shareList"
+        />
+        <!-- What is ticked off is not in the text, so there may be none -->
+        <fr-icon-btn
+            v-fr-tooltip="{ text: 'Copy as text', location: 'bottom' }"
+            icon="mdi-content-copy"
+            label="Copy as text"
+            size="large"
+            :disabled="lines.every(line => line.isTicked)"
+            @click="copyList"
+        />
+        <fr-confirmation-dialog
+            title="Clear the shopping list?"
+            message="This removes every recipe and item, and it cannot be undone."
+            confirm-text="Clear"
+            confirm-color="danger"
+            @confirm="clear"
+        >
+          <template #activator="{ props }">
+            <fr-btn v-bind="props" variant="text">Clear list</fr-btn>
+          </template>
+        </fr-confirmation-dialog>
+      </fr-inline>
     </template>
+    <SharedListReceiver/>
     <fr-row>
       <fr-col cols="12" :md="recipes.length > 0 ? 8 : 12">
         <fr-card title="Items" :heading-level="2">
@@ -89,14 +108,19 @@ import {
   FrConfirmationDialog,
   FrForm,
   FrIconBtn,
+  FrInline,
   FrPage,
   FrRow,
   FrTable,
   FrText,
   FrTextField,
+  vFrTooltip,
 } from "@feral-auth/vue-components";
+import SharedListReceiver from "@/components/shopping/SharedListReceiver.vue";
 import {useShoppingListStore} from "@/store/shopping-list";
 import {withScale} from "@/utils/recipe-link";
+import {copyText, shareLink} from "@/utils/sharing";
+import {queryFor, shoppingText} from "@/utils/shopping-share";
 
 export default {
   name: 'ShoppingListPage',
@@ -109,11 +133,17 @@ export default {
     FrConfirmationDialog,
     FrForm,
     FrIconBtn,
+    FrInline,
     FrPage,
     FrRow,
     FrTable,
     FrText,
     FrTextField,
+    SharedListReceiver,
+  },
+
+  directives: {
+    FrTooltip: vFrTooltip,
   },
 
   data() {
@@ -123,7 +153,7 @@ export default {
   },
 
   computed: {
-    ...mapState(useShoppingListStore, ['lines', 'recipes']),
+    ...mapState(useShoppingListStore, ['items', 'lines', 'recipes']),
   },
 
   methods: {
@@ -133,6 +163,14 @@ export default {
 
     tickId({ key }) {
       return `shopping-${key.replace(/\s+/g, '-')}`;
+    },
+
+    async shareList() {
+      await shareLink(this.$router, { title: 'Shopping list', to: { path: '/shopping-list', query: queryFor(this) } });
+    },
+
+    async copyList() {
+      await copyText(shoppingText(this.lines), { copied: 'List copied', failed: 'Unable to copy the list' });
     },
 
     addNewItem() {

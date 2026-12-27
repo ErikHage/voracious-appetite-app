@@ -90,6 +90,15 @@ export const useShoppingListStore = defineStore('shoppingList', {
             }));
         },
 
+        /** Takes in someone else's list, `{ recipes: [{ recipe, scale }], items }`, in place of this one or with it. */
+        addShared({ recipes, items }, { replace }) {
+            if (replace) {
+                this.clear();
+            }
+            recipes.forEach(({ recipe, scale }) => this.addRecipe(recipe, scale));
+            items.forEach(item => this.addItem(item));
+        },
+
         removeRecipe(recipeId) {
             this.change(list => ({ ...list, recipes: list.recipes.filter(recipe => recipe.recipeId !== recipeId) }));
         },

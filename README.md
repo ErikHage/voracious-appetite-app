@@ -40,6 +40,8 @@ The cart on a recipe's Ingredients card puts them on the list, at the scale show
 - **It adds up only what converts exactly:** volumes with volumes, and ounces with pounds. The rest sit side by side: "Butter: 1 1/2 cups + 2 sticks". An amount of 0 isn't shown. The rules are in `src/utils/shopping-amounts.js`.
 - **Water is left out.** Of an ingredient's notes, only "optional" is shown, and only when every recipe that has it says so.
 - **You can** tick lines off, which moves them to the bottom, add your own items, remove a line or a whole recipe, and clear it all.
+- **Share** sends a link, by a phone's share sheet or as a copy. It has the recipes' ids and scales and your own items, and the device that opens it loads the recipes. If it has a list already, it asks whether to add to that or replace it. The two lists are separate after that: ticks aren't shared, and lines you removed come back.
+- **Copy as text** copies what isn't ticked off.
 
 ## A recipe's page
 

@@ -125,6 +125,20 @@ describe('shopping list store', () => {
         expect(store.ticked).toEqual([]);
     });
 
+    it.each([
+        ['with it', false, ['Bread', 'Milk', 'Sugar 4 cups']],
+        ['in its place', true, ['Milk', 'Sugar 4 cups']],
+    ])('takes in a shared list, %s', (_, replace, expected) => {
+        const store = load();
+        store.addRecipe(recipe('cake', ingredient('Sugar', 2)), 1);
+        store.addItem('Bread');
+
+        store.addShared({ recipes: [{ recipe: recipe('cake', ingredient('Sugar', 4)), scale: 2 }], items: ['Milk'] }, { replace });
+
+        expect(shown(store)).toEqual(expected);
+        expect(store.recipes.map(({ scale }) => scale)).toEqual([2]);
+    });
+
     it('clears it all', () => {
         const store = load();
         store.addRecipe(recipe('cake', ingredient('Sugar')), 1);

@@ -1,8 +1,12 @@
 import { createPinia } from 'pinia';
 import { RouterLinkStub } from '@vue/test-utils';
+import { createMemoryHistory, createRouter } from 'vue-router';
 import { mountWithPlugins } from '../../../helpers/mount';
 import ShoppingListPage from '@/components/views/ShoppingListPage.vue';
 import { useShoppingListStore } from '@/store/shopping-list';
+
+const toast = vi.hoisted(() => ({ success: vi.fn(), danger: vi.fn() }));
+vi.mock('@feral-auth/vue-components', async importOriginal => ({ ...await importOriginal(), useToast: () => toast }));
 
 const cake = {
     recipeId: 'cake-id',
@@ -17,8 +21,12 @@ function mountPage(fill = () => {}) {
     const pinia = createPinia();
     const store = useShoppingListStore(pinia);
     fill(store);
+    const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [{ path: '/:any(.*)*', component: { render: () => null } }],
+    });
     const wrapper = mountWithPlugins(ShoppingListPage, {
-        global: { plugins: [pinia], stubs: { RouterLink: RouterLinkStub } },
+        global: { plugins: [pinia, router], stubs: { RouterLink: RouterLinkStub } },
     });
 
     return {
@@ -88,6 +96,42 @@ describe('ShoppingListPage', () => {
 
         await button('Remove Cake').trigger('click');
         expect(store.recipes).toEqual([]);
+    });
+
+    describe('sharing', () => {
+        const fill = (store) => {
+            store.addRecipe(cake, 2);
+            store.addItem('Milk & honey');
+            store.tickLine('sugar', true);
+        };
+        let writeText;
+
+        beforeEach(() => {
+            vi.clearAllMocks();
+            writeText = vi.fn().mockResolvedValue();
+            Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        });
+
+        it('copies a link with the recipes, their scales and the own items', async () => {
+            await mountPage(fill).button('Share').trigger('click');
+
+            await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith('Link copied'));
+            const url = new URL(writeText.mock.calls[0][0]);
+            expect(url.origin + url.pathname).toBe(`${window.location.origin}/shopping-list`);
+            expect([...url.searchParams]).toEqual([['recipe', 'cake-id:2'], ['item', 'Milk & honey']]);
+        });
+
+        it('copies what is still to buy as text, if there is any', async () => {
+            const { store, button, wrapper } = mountPage(fill);
+
+            await button('Copy as text').trigger('click');
+            await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith('List copied'));
+            expect(writeText).toHaveBeenCalledWith('Shopping list\n- Milk & honey\n- Nuts (optional)');
+
+            store.lines.forEach(({ key }) => store.tickLine(key, true));
+            await wrapper.vm.$nextTick();
+            expect(button('Copy as text').attributes('disabled')).toBeDefined();
+        });
     });
 
     it('clears only once that is confirmed', async () => {
