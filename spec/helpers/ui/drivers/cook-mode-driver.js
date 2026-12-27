@@ -1,5 +1,6 @@
-import { expectHidden, expectText, expectVisible } from './assertions';
+import { expectHidden, expectText, expectTexts, expectVisible } from './assertions';
 import { cardTitled } from './cards';
+import { recipesServiceUrl } from '../setup/config';
 
 /** Cook mode's dialog over a recipe's page, as Playwright sees it. */
 export function createCookModeDriver(page) {
@@ -8,6 +9,25 @@ export function createCookModeDriver(page) {
     const steps = cardTitled(page, 'Steps').locator('ol > li');
 
     return {
+        /** The rest of each recipe stays as the service sent it. */
+        async supposeFirstStepReads(text) {
+            await page.route(`${recipesServiceUrl}/recipes/*`, async (route) => {
+                const response = await route.fetch();
+                const recipe = await response.json();
+                const [first, ...others] = recipe.steps;
+
+                await route.fulfill({ response, json: { ...recipe, steps: [{ ...first, text }, ...others] } });
+            });
+        },
+
+        async startTimer(time) {
+            await dialog.getByRole('button', { name: `Start a timer: ${time}`, exact: true }).click();
+        },
+
+        async offersTimers(times) {
+            await expectTexts(dialog.getByRole('button', { name: /^Start a timer: / }), times, 'offering timers for the step shown');
+        },
+
         async open() {
             await page.getByRole('main').getByRole('button', { name: 'Cook', exact: true }).click();
             await expectVisible(dialog, 'opening cook mode');

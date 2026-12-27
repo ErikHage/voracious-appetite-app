@@ -20,6 +20,7 @@
     <template #toolbar-start>
       <fr-breadcrumbs :items="crumbs"/>
     </template>
+    <TimerBar/>
     <router-view/>
   </fr-app-shell>
 </template>
@@ -27,6 +28,7 @@
 <script>
 import { mapState } from "pinia";
 import { FrAppShell, FrBreadcrumbs } from "@feral-auth/vue-components";
+import TimerBar from "@/components/timers/TimerBar.vue";
 import { useCommonStore } from "@/store";
 import { activeViewFor, crumbsFor, sections } from "@/utils/navigation";
 import { recipeSearchSource } from "@/utils/recipe-search-source";
@@ -34,7 +36,7 @@ import { recipeSearchSource } from "@/utils/recipe-search-source";
 export default {
   name: 'App',
 
-  components: { FrAppShell, FrBreadcrumbs },
+  components: { FrAppShell, FrBreadcrumbs, TimerBar },
 
   data() {
     return {

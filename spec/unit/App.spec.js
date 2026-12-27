@@ -26,11 +26,11 @@ const recipes = [
 
 // The app as main.js makes it: the feral themes, which FrAppShell switches
 // between, and the store, holding `common`'s state
-async function mountApp(path = '/', common = { recipes }) {
+async function mountApp(path = '/', common = { recipes }, timers = []) {
     const router = linkRouter();
     await router.push(path);
     const vuetify = createVuetify(createFeralVuetifyOptions({ components, directives }));
-    const pinia = createTestingPinia({ initialState: { common } });
+    const pinia = createTestingPinia({ initialState: { common, timers: { timers } } });
     const wrapper = mount(App, { global: { plugins: [router, vuetify, pinia] }, attachTo: document.body });
     await flushPromises();
     return { wrapper, router };
@@ -130,6 +130,13 @@ describe('App', () => {
 
         expect(crumbs.findAll('a, [aria-current="page"]').map(item => item.text())).toEqual(['Recipes', 'Beef Stew']);
         expect(crumbs.find('a').attributes('href')).toBe('/recipes');
+    });
+
+    it('shows the timers running on every page', async () => {
+        const timer = { id: 'stew/1/5 minutes', recipeName: 'Beef Stew', step: 1, extraSeconds: 0, endsAt: Date.now() + 300_000 };
+        ({ wrapper } = await mountApp('/recipes', { recipes }, [timer]));
+
+        expect(wrapper.find('main .timer-bar').text()).toContain('Beef Stew, step 1');
     });
 
     it("shows the route's page in the shell's main area", async () => {

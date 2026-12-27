@@ -11,6 +11,7 @@ import { createNutritionInfo } from '../components/nutrition-info';
 import { createPreparationSteps } from '../components/preparation-steps';
 import { createPrintedSheet } from '../components/printed-sheet';
 import { createTimeAndYield } from '../components/time-and-yield';
+import { createTimers } from '../components/timers';
 
 /**
  * A recipe's own page, in words. There is no `open` for a real recipe: a
@@ -32,6 +33,7 @@ export function createRecipeDetailsPage(world, driver) {
         cookMode: createCookMode(world, drivers.cookMode),
         copiedText: createCopiedText(world, drivers.copiedText),
         sheet: createPrintedSheet(world, drivers.printedSheet),
+        timers: createTimers(world, drivers.timers),
 
         /** `recipe`: the page shows that recipe. */
         async checkShows(...args) {

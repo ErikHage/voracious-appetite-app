@@ -24,6 +24,7 @@ The app is served at http://localhost:5175/apps/voracious-appetite/. Logs are wr
 - **Copy as text** (the copy icon) copies what the sheet would print, as plain text.
 - **Ticks** on the ingredients and steps last until the browser tab is closed, or **Clear ticks**. They also go when an ingredient's name or a step's text has been edited since.
 - **Cook** opens cook mode: one step at a time in large text, with the ingredients, and the screen kept awake. **Next**, or the right arrow key, ticks the step off. It opens again at the first step not ticked.
+- **Timers** start in cook mode, from the times written in a step: "10-15 minutes" rings at 10, then offers 5 more. Each shows on every page, survives a reload, and chimes until dismissed. The page must stay open with the screen on. Times over 4 hours get none.
 - **Source** shows where a recipe came from, as a link when it has one. It is optional, and recipes-service must be a version that sends it.
 
 ## Recipe editor

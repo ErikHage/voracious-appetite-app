@@ -5,8 +5,8 @@
 - **Two recipe corrections were judgments.** Cook from them, or compare them with the original recipe:
   - Sugar cookies: 1/4 teaspoon of salt, where the recipe said 1/4 cup.
   - Crumb cake: 2.5 teaspoons of baking powder, which the steps used but the ingredients left out.
-- **Cook mode on a real phone.** The screen should stay on while it is open. Check this before building the
-  step timers, which rely on it.
+- **Timers on a real phone.** The chime should be heard over a kitchen, and the phone should buzz. An iPhone set to
+  silent may mute it.
 - **Printing** on a real printer, on A4, and from a browser other than Chrome.
 
 ## Recipe sources
@@ -24,19 +24,6 @@ What the app saves (favourites, recently viewed, the shopping list, choices) sta
 
 New buttons on a recipe's page (Share, the heart, Add to shopping list) are icons with a tooltip and a label
 for screen readers, as Print and Copy as text are. Only Cook has its word.
-
-### 5. Step timers
-
-Started in cook mode, from the times written in a step.
-
-- **A range** ("10-15 minutes") rings at the low end, then offers the rest ("5 more minutes").
-- **Times in words** ("an hour", "one minute") get a timer. Vague ones ("a few minutes") don't.
-- **Nothing over 4 hours,** as a browser tab can't be trusted that long.
-- **Several can run at once,** each labelled with its recipe and step.
-- **They keep going** when the step changes, cook mode closes or the recipe is left. They show anywhere in the
-  app, survive a reload, and keep the screen awake while any runs.
-- **Each chimes until dismissed,** and vibrates where the phone can.
-- **The app says that a locked phone or a closed tab may not ring.**
 
 ### 6. Share a link to a recipe
 

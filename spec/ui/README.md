@@ -35,6 +35,8 @@ helpers/ui/drivers/assertions.js  the only importer of expect
 
 **The Recipe editor's recipes are the test's own.** `recipeEditorPage.fillIn('recipe: fries')` types in a recipe from `helpers/ui/drafts.js`, named `Ui Draft <hex>` so it matches no live recipe's file, and the world keeps it under its alias as the file it should come out as. The check goes to the live recipes-service, which saves nothing, so there is nothing to clean up. `loseRecipesService()` makes the browser drop the page's check, to test the page without an answer.
 
+**A step's text can be the test's own.** A live recipe may have no time to count, so `cookMode.supposeFirstStepReads('text: ...')` rewrites the first step on its way to the browser. `timers.controlTime()`, before the first page opens, lets `timers.letPass('minutes: 10')` move the browser's clock on.
+
 **Navigation is checked at the destination.** A step that clicks (`nav.goToRecipes()`) asserts nothing; the next step checks where it led (`recipesPage.checkIsShown()`), by URL and heading. A page's `open` takes an optional `screen: desktop | phone`. A page with no URL a spec could know, like a recipe's page, has no `open`; it's reached from another page (`recipesPage.openRecipe('recipe: chosen')`).
 
 **Known-wrong behaviour is pinned, not skipped.** A `// DocumentsCurrentBehavior:` comment above the test says what happens today and what should happen. The test title and the step name the intent (e.g. `checkReportsRecipeNotFound`). The driver method names today's behaviour (it was `keepsShowingLoading`), so it's the one thing a fix renames. Both bugs pinned so far have since been fixed, so no test is pinned at the moment.

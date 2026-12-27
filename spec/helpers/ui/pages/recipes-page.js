@@ -5,6 +5,7 @@ import { createCommandPalette } from '../components/command-palette';
 import { createBreadcrumbs } from '../components/breadcrumbs';
 import { createNav } from '../components/nav';
 import { createRecipeSearch } from '../components/recipe-search';
+import { createTimers } from '../components/timers';
 
 /**
  * The recipe list page, in words.
@@ -19,6 +20,7 @@ export function createRecipesPage(world, driver) {
         nav: createNav(world, world.drivers.nav),
         breadcrumbs: createBreadcrumbs(world, world.drivers.breadcrumbs),
         palette: createCommandPalette(world, world.drivers.commandPalette),
+        timers: createTimers(world, world.drivers.timers),
 
         /** The search box above the list. */
         search: createRecipeSearch(world, world.drivers.recipeSearch),

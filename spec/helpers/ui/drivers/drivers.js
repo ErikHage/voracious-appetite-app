@@ -13,6 +13,7 @@ import { createRecipeEditorPageDriver } from './recipe-editor-page-driver';
 import { createRecipeSearchDriver } from './recipe-search-driver';
 import { createRecipesPageDriver } from './recipes-page-driver';
 import { createTimeAndYieldDriver } from './time-and-yield-driver';
+import { createTimersDriver } from './timers-driver';
 
 /** Builds each driver once per test, over Playwright's `page`. */
 export function createDrivers(page) {
@@ -32,5 +33,6 @@ export function createDrivers(page) {
         recipesPage: createRecipesPageDriver(page),
         recipeSearch: createRecipeSearchDriver(page),
         timeAndYield: createTimeAndYieldDriver(page),
+        timers: createTimersDriver(page),
     };
 }

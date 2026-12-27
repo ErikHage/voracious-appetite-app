@@ -8,6 +8,31 @@ import { alias, position } from '../params';
  */
 export function createCookMode(world, driver) {
     return {
+        /**
+         * `text`: the browser gets every recipe with that as its first step,
+         * as a live one may have no time to count. Comes before the recipe is
+         * opened.
+         */
+        async supposeFirstStepReads(...args) {
+            const params = parseDslArgs(args, { text: required() });
+
+            await driver.supposeFirstStepReads(params.text);
+        },
+
+        /** `time: 10-15 minutes`: starts the timer that the step shown offers for it. */
+        async startTimer(...args) {
+            const params = parseDslArgs(args, { time: required() });
+
+            await driver.startTimer(params.time);
+        },
+
+        /** `times: 2 minutes, one hour`: the step shown offers a timer for each, and no other. */
+        async checkOffersTimers(...args) {
+            const params = parseDslArgs(args, { times: required() });
+
+            await driver.offersTimers(params.times.split(', '));
+        },
+
         /** Presses Cook on the recipe's page. No parameters. */
         async open(...args) {
             parseDslArgs(args, {});
