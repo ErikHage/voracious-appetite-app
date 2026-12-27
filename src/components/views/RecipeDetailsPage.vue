@@ -83,9 +83,22 @@
               :ingredients="selectedRecipe.ingredients"
               :ticked="ticks.ingredients"
               @update:ticked="tick({ ingredients: $event })">
-            <!-- Clears the steps too: one button to start the recipe over -->
-            <template v-if="hasTicks" #header-end>
-              <fr-btn variant="text" size="small" @click="tick({ ingredients: [], steps: [] })">Clear ticks</fr-btn>
+            <template #header-end>
+              <!-- Clears the steps too: one button to start the recipe over -->
+              <fr-btn
+                  v-if="hasTicks"
+                  variant="text"
+                  size="small"
+                  @click="tick({ ingredients: [], steps: [] })"
+              >Clear ticks</fr-btn>
+              <!-- Here, not with the others: a sixth would not fit their line on a phone -->
+              <fr-icon-btn
+                  v-if="selectedRecipe.ingredients.length > 0"
+                  v-fr-tooltip="{ text: 'Add to shopping list', location: 'bottom' }"
+                  icon="mdi-cart-plus"
+                  label="Add to shopping list"
+                  @click="addToShoppingList"
+              />
             </template>
           </IngredientsList>
         </fr-col>
@@ -131,6 +144,7 @@ import {
 } from "@feral-auth/vue-components";
 import {useCommonStore} from "@/store";
 import {useSavedRecipesStore} from "@/store/saved-recipes";
+import {useShoppingListStore} from "@/store/shopping-list";
 import {printNutritionStorageKey} from "@/utils/constants";
 import {listsOf, loadTicks, noTicks, saveTicks} from "@/utils/recipe-ticks";
 import {scaleIn, scales, withScale} from "@/utils/recipe-link";
@@ -196,6 +210,7 @@ export default {
       scalingStatus: 'scalingStatus',
     }),
     ...mapState(useSavedRecipesStore, ['isFavourite']),
+    ...mapState(useShoppingListStore, ['hasRecipe']),
 
     // Filled in for a favourite, and named for what a press does
     heart() {
@@ -228,6 +243,7 @@ export default {
       'scaleSelectedRecipe',
     ]),
     ...mapActions(useSavedRecipesStore, ['noteViewed', 'toggleFavourite']),
+    ...mapActions(useShoppingListStore, ['addRecipe']),
 
     async openRecipe(recipeId) {
       this.ticks = noTicks();
@@ -249,6 +265,13 @@ export default {
     tick(changed) {
       this.ticks = { ...this.ticks, ...changed };
       saveTicks(this.$route.params.recipeId, this.tickedLists, this.ticks);
+    },
+
+    // At the scale shown. Pressed again, it replaces what it added
+    addToShoppingList() {
+      const wasOnList = this.hasRecipe(this.selectedRecipe.recipeId);
+      this.addRecipe(this.selectedRecipe, this.selectedRecipeScale);
+      useToast().success(wasOnList ? 'Updated on the shopping list' : 'Added to the shopping list');
     },
 
     // RecipeSheet is what prints

@@ -8,6 +8,7 @@ describe('navigation', () => {
             ['Home', '/', 'dashboard'],
             ['Recipes', '/recipes', 'recipes-list'],
             ['What can I make?', '/what-can-i-make', 'what-can-i-make'],
+            ['Shopping list', '/shopping-list', 'shopping-list'],
             ['Recipe editor', '/recipe-editor', 'recipe-editor'],
         ]);
     });
@@ -17,6 +18,7 @@ describe('navigation', () => {
         ['/recipes', 'recipes-list'],
         ['/recipes/beef-stew', 'recipes-list'],
         ['/what-can-i-make', 'what-can-i-make'],
+        ['/shopping-list', 'shopping-list'],
         ['/recipe-editor', 'recipe-editor'],
         ['/recipesx', ''],
         ['/unknown', ''],

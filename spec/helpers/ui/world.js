@@ -14,6 +14,7 @@ export function createWorld(page) {
     const recipesByAlias = new Map();
     const ingredientsByAlias = new Map();
     const scalingsByAlias = new Map();
+    const shoppingByAlias = new Map();
     const draftsByAlias = new Map();
     const fileNamesByAlias = new Map();
 
@@ -80,6 +81,21 @@ export function createWorld(page) {
             return scaling;
         },
 
+        /** What a recipe's page showed when it was put on the shopping list: `{ name, amount }` each. */
+        noteShopping(alias, ingredients) {
+            shoppingByAlias.set(alias, ingredients);
+        },
+
+        shoppingFor(alias) {
+            const ingredients = shoppingByAlias.get(alias);
+
+            if (ingredients === undefined) {
+                throw new Error(`recipe "${alias}" is not on the shopping list in this test -- add it first with recipeDetailsPage.addToShoppingList('recipe: ${alias}')`);
+            }
+
+            return ingredients;
+        },
+
         /** A recipe typed or loaded into the Recipe editor, as its file should come out. */
         /** `fileName`, when given, is the file the draft was loaded from. */
         nameDraft(alias, draft, fileName = undefined) {
@@ -115,6 +131,7 @@ export function createWorld(page) {
             recipesByAlias.clear();
             ingredientsByAlias.clear();
             scalingsByAlias.clear();
+            shoppingByAlias.clear();
             draftsByAlias.clear();
             fileNamesByAlias.clear();
         },

@@ -59,7 +59,7 @@ describe('App', () => {
             title: 'Feral', subtitle: 'Voracious Appetite', storagePrefix: 'voracious-appetite',
         });
         const links = wrapper.findAll('nav#app-nav a').map(link => link.attributes('aria-label'));
-        expect(links).toEqual(['Home', 'Recipes', 'What can I make?', 'Recipe editor']);
+        expect(links).toEqual(['Home', 'Recipes', 'What can I make?', 'Shopping list', 'Recipe editor']);
     });
 
     it("names the drawer Feral, over the app's name", async () => {

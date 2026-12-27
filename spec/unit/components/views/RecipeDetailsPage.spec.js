@@ -5,6 +5,7 @@ import { mountWithPlugins } from '../../../helpers/mount';
 import RecipeDetailsPage from '@/components/views/RecipeDetailsPage.vue';
 import { useCommonStore } from '@/store';
 import { useSavedRecipesStore } from '@/store/saved-recipes';
+import { useShoppingListStore } from '@/store/shopping-list';
 import { recipeText } from '@/utils/recipe-text';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), danger: vi.fn() }));
@@ -307,6 +308,31 @@ describe('RecipeDetailsPage', () => {
             await heart.trigger('click');
 
             expect(saved.toggleFavourite).toHaveBeenCalledWith('42');
+        });
+    });
+
+    describe('Add to shopping list', () => {
+        const cart = wrapper => wrapper.find('button[aria-label="Add to shopping list"]');
+
+        it.each([
+            ['Added to the shopping list', []],
+            ['Updated on the shopping list', [{ recipeId: '42', recipeName: 'Beef Stew', scale: 1, ingredients: [] }]],
+        ])('adds the recipe at the scale shown, and says "%s"', async (message, recipes) => {
+            toast.success.mockClear();
+            const { wrapper } = await mountPage(recipe, { selectedRecipeScale: 2 });
+            const list = useShoppingListStore();
+            list.recipes = recipes;
+
+            await cart(wrapper).trigger('click');
+
+            expect(list.addRecipe).toHaveBeenCalledWith(recipe, 2);
+            expect(toast.success).toHaveBeenCalledWith(message);
+        });
+
+        it('is not offered for a recipe with no ingredients', async () => {
+            const { wrapper } = await mountPage({ ...recipe, ingredients: [] });
+
+            expect(cart(wrapper).exists()).toBe(false);
         });
     });
 

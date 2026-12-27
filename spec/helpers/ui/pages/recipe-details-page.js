@@ -98,6 +98,14 @@ export function createRecipeDetailsPage(world, driver) {
             await driver.removeFromFavourites();
         },
 
+        /** `recipe`: puts the shown recipe's ingredients, at the scale shown, on the shopping list. */
+        async addToShoppingList(...args) {
+            const params = parseDslArgs(args, { recipe: alias() });
+
+            world.noteShopping(params.recipe,
+                await driver.addToShoppingList(world.recipeNamed(params.recipe)));
+        },
+
         /** `button` (Share | Print | Copy as text): pointing at that icon shows its name. */
         async checkNamesIcon(...args) {
             const params = parseDslArgs(args, { button: iconButton() });

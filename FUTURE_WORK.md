@@ -26,16 +26,8 @@ What the app saves (the shopping list, choices) stays in the browser's
 A new button on a recipe's page (Add to shopping list) is an icon with a tooltip and a label for screen
 readers, as the heart, Share, Print and Copy as text are. Only Cook has its word.
 
-### 12. Shopping list
+### 12. Share the shopping list
 
-- **Adding a recipe saves a copy of its ingredients,** at the scale shown, so that the open list needs no signal
-  in a shop. Later edits to the recipe don't reach it. Adding the same recipe again replaces its entry.
-- **It adds up only units that convert exactly:** volumes with volumes, and weights with weights. Others sit side
-  by side on one line: "Butter: 1 1/2 cups + 2 sticks". It never turns cups into grams. An ingredient with no
-  amount (value `0`) shows none.
-- **The user can** tick lines, add their own items, remove a line or a whole recipe, and clear it all. They can't
-  edit amounts.
-- **It sorts by name,** with ticked lines at the bottom. Sorting by aisle needs data the recipes don't have.
 - **Share sends a link or plain text.** The link carries the recipes' ids, their scales and the user's own items,
   and the other device fetches the recipes. When it has a list already, it asks whether to replace it or add to
   it. After that the two lists are separate: ticks don't sync, and removed lines come back.

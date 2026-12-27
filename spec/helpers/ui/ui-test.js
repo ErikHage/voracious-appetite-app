@@ -5,6 +5,7 @@ import { createDashboardPage } from './pages/dashboard-page';
 import { createRecipeDetailsPage } from './pages/recipe-details-page';
 import { createRecipeEditorPage } from './pages/recipe-editor-page';
 import { createRecipesPage } from './pages/recipes-page';
+import { createShoppingListPage } from './pages/shopping-list-page';
 import { createWhatCanIMakePage } from './pages/what-can-i-make-page';
 
 /**
@@ -40,6 +41,10 @@ export const test = base.extend({
 
     recipeEditorPage: async ({ world }, use) => {
         await use(createRecipeEditorPage(world, world.drivers.recipeEditorPage));
+    },
+
+    shoppingListPage: async ({ world }, use) => {
+        await use(createShoppingListPage(world, world.drivers.shoppingListPage));
     },
 
     whatCanIMakePage: async ({ world }, use) => {

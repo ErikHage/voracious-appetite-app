@@ -22,16 +22,20 @@ export function createNav(world, driver) {
         /** Follows the What can I make? link. No parameters. */
         goToWhatCanIMake: goTo('what can i make'),
 
+        /** Follows the Shopping list link. No parameters. */
+        goToShoppingList: goTo('shopping list'),
+
         /** Follows the Recipe editor link. No parameters. */
         goToRecipeEditor: goTo('recipe editor'),
 
         /**
-         * `link: home | recipes | what can i make | recipe editor`: the drawer
+         * `link: home | recipes | what can i make | shopping list |
+         * recipe editor`: the drawer
          * marks that link as the current page, and no other.
          */
         async checkMarks(...args) {
             const params = parseDslArgs(args, {
-                link: required().allowedValues('home', 'recipes', 'what can i make', 'recipe editor'),
+                link: required().allowedValues('home', 'recipes', 'what can i make', 'shopping list', 'recipe editor'),
             });
 
             await driver.marks(params.link);

@@ -33,6 +33,14 @@ Choose the ingredients you have, and it lists the recipes that use any of them. 
 
 It needs a recipes-service that sends `ingredientNames` in `GET /recipes`; with an older one there is nothing to choose.
 
+## Shopping list
+
+The cart on a recipe's Ingredients card puts them on the list, at the scale shown. The list keeps a copy, so it needs no signal once it is open, and later changes to the recipe don't reach it. Adding the same recipe again replaces its copy. The list is kept in the browser.
+
+- **It adds up only what converts exactly:** volumes with volumes, and ounces with pounds. The rest sit side by side: "Butter: 1 1/2 cups + 2 sticks". An amount of 0 isn't shown. The rules are in `src/utils/shopping-amounts.js`.
+- **Water is left out.** Of an ingredient's notes, only "optional" is shown, and only when every recipe that has it says so.
+- **You can** tick lines off, which moves them to the bottom, add your own items, remove a line or a whole recipe, and clear it all.
+
 ## A recipe's page
 
 - **Scale** shows the recipe at 1×, 2× or 3×, as soon as one is chosen. The address keeps it (`?scale=2`), for a reload or a bookmark.

@@ -125,6 +125,30 @@ export function createRecipeDetailsPageDriver(page) {
             await expectVisible(emptyHeart, 'removing the recipe from the favourites');
         },
 
+        /**
+         * Adds the shown recipe to the shopping list. Returns what the card
+         * shows, which should be on it: `{ name, amount }`, as in
+         * `{ name: 'Butter', amount: '0.67 cups' }`.
+         */
+        async addToShoppingList(recipe) {
+            const what = `adding recipe "${recipe.name}" to the shopping list`;
+            const card = cardTitled(page, 'Ingredients');
+            const names = card.locator('.name-col label');
+
+            await expectText(heading, recipe.name, what);
+            await expectNotEmpty(names, what);
+            const amounts = await card.locator('.quantity-col').allTextContents();
+            // The label's own text: any notes are in an element inside it
+            const ingredients = (await names.evaluateAll(labels => labels.map(label =>
+                [...label.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join(''))))
+                .map((name, index) => ({ name: name.trim(), amount: amounts[index].replace(/\s+/g, ' ').trim() }));
+
+            await card.getByRole('button', { name: 'Add to shopping list', exact: true }).click();
+            await expectVisible(page.getByText('Added to the shopping list', { exact: true }).last(), what);
+
+            return ingredients;
+        },
+
         async goBack() {
             await page.goBack();
         },

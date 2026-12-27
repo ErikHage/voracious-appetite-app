@@ -18,6 +18,7 @@ const destinations = {
     home: 'Home',
     recipes: 'Recipes',
     'what can i make': 'What can I make?',
+    'shopping list': 'Shopping list',
     'recipe editor': 'Recipe editor',
 };
 

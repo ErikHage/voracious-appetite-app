@@ -24,6 +24,9 @@ export const keywordFilterStorageKey = 'voracious-appetite.keywordFilter';
 // The ingredients chosen on "What can I make?", as a JSON list
 export const pickedIngredientsStorageKey = 'voracious-appetite.pickedIngredients';
 
+// The shopping list, as the store keeps it
+export const shoppingListStorageKey = 'voracious-appetite.shoppingList';
+
 // 'true' when the recipe list shows only the favourites
 export const favouritesOnlyStorageKey = 'voracious-appetite.favouritesOnly';
 
