@@ -7,11 +7,11 @@ import { useCommonStore } from '@/store';
 
 const soup = { recipeId: 'soup-id', recipeName: 'Soup' };
 
-function mountPage(state = {}) {
+function mountPage(state = {}, savedRecipes = {}) {
     const router = { push: vi.fn() };
     const wrapper = mountWithPlugins(DashboardPage, {
         global: {
-            plugins: [createTestingPinia({ createSpy: vi.fn, initialState: { common: state } })],
+            plugins: [createTestingPinia({ createSpy: vi.fn, initialState: { common: state, savedRecipes } })],
             mocks: { $router: router },
         },
     });
@@ -36,6 +36,57 @@ describe('DashboardPage', () => {
         await button('Recipes').trigger('click');
 
         expect(router.push).toHaveBeenCalledWith('/recipes');
+    });
+
+    describe('favourites and recently viewed', () => {
+        const pie = { recipeId: 'pie-id', recipeName: 'Apple Pie' };
+        const stew = { recipeId: 'stew-id', recipeName: 'Beef Stew' };
+        const recipes = [soup, stew, pie];
+        const lists = wrapper => Object.fromEntries(wrapper.findAllComponents({ name: 'RecipeLinks' }).map(list => [
+            list.props('title'),
+            list.findAllComponents({ name: 'FrListItem' }).map(item => [item.props('title'), item.props('to')]),
+        ]));
+
+        it('lists favourites by name and recently viewed as they came, without any that no longer exist', () => {
+            const { wrapper, store } = mountPage({ recipes },
+                { favourites: ['soup-id', 'gone', 'pie-id'], recentlyViewed: ['stew-id', 'gone', 'pie-id'] });
+
+            expect(lists(wrapper)).toEqual({
+                Favourites: [['Apple Pie', '/recipes/pie-id'], ['Soup', '/recipes/soup-id']],
+                'Recently viewed': [['Beef Stew', '/recipes/stew-id'], ['Apple Pie', '/recipes/pie-id']],
+            });
+            expect(store.loadRecipes).not.toHaveBeenCalled();
+        });
+
+        it('shows neither, and loads nothing, when nothing is saved', () => {
+            const { wrapper, store } = mountPage();
+
+            expect(lists(wrapper)).toEqual({});
+            expect(store.loadRecipes).not.toHaveBeenCalled();
+        });
+
+        it('leaves out a list with nothing left in it', () => {
+            const { wrapper } = mountPage({ recipes }, { favourites: ['gone'], recentlyViewed: ['pie-id'] });
+
+            expect(Object.keys(lists(wrapper))).toEqual(['Recently viewed']);
+        });
+
+        it('loads the recipes for their names', async () => {
+            const { wrapper, store } = mountPage({}, { recentlyViewed: ['pie-id'] });
+            expect(store.loadRecipes).toHaveBeenCalledOnce();
+
+            store.recipes = recipes;
+            await flushPromises();
+
+            expect(lists(wrapper)).toEqual({ 'Recently viewed': [['Apple Pie', '/recipes/pie-id']] });
+        });
+
+        it('says so when they cannot be loaded', async () => {
+            const { wrapper } = mountPage({ recipesLoadError: 'Unable to load recipes' }, { favourites: ['pie-id'] });
+            await flushPromises();
+
+            expect(wrapper.find('[role="alert"]').text()).toBe('Unable to load recipes');
+        });
     });
 
     describe('Surprise me', () => {

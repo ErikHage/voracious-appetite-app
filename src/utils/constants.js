@@ -14,5 +14,12 @@ export const recipeTicksStorageKey = 'voracious-appetite.recipeTicks';
 // 'true' when the printed sheet is to have the nutrition
 export const printNutritionStorageKey = 'voracious-appetite.printNutrition';
 
+// The ids of the recipes with a heart, and of the last ones viewed
+export const favouritesStorageKey = 'voracious-appetite.favourites';
+export const recentlyViewedStorageKey = 'voracious-appetite.recentlyViewed';
+
+// 'true' when the recipe list shows only the favourites
+export const favouritesOnlyStorageKey = 'voracious-appetite.favouritesOnly';
+
 // The id of the recipe that "Surprise me" opened last
 export const lastSurpriseStorageKey = 'voracious-appetite.lastSurprise';

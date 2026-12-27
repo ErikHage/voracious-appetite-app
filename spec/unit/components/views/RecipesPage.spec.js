@@ -12,9 +12,9 @@ const recipes = [
     { recipeId: '3', recipeName: 'Apple Pie', filterMatchString: 'apple.pie.dessert.vegan' },
 ];
 
-function mountPage(state = {}) {
+function mountPage(state = {}, favourites = []) {
     const router = { push: vi.fn() };
-    const pinia = createTestingPinia({ initialState: { common: { recipes, ...state } } });
+    const pinia = createTestingPinia({ initialState: { common: { recipes, ...state }, savedRecipes: { favourites } } });
     const wrapper = mountWithPlugins(RecipesPage, {
         global: {
             plugins: [pinia],
@@ -131,6 +131,51 @@ describe('RecipesPage', () => {
         await wrapper.findAll('tbody tr:not(.fr-table__empty)')[1].trigger('click');
 
         expect(router.push).toHaveBeenCalledWith('/recipes/1');
+    });
+
+    describe('Favourites only', () => {
+        const turnOn = wrapper => wrapper.findComponent({ name: 'FrToggleSwitch' }).find('input').setValue(true);
+        const emptyText = wrapper => wrapper.find('.fr-table__empty').text();
+
+        it('lists the favourites by name, leaving out one that no longer exists', async () => {
+            const { wrapper } = mountPage({}, ['2', 'gone', '3']);
+            expect(recipeNames(wrapper)).toHaveLength(3);
+
+            await turnOn(wrapper);
+
+            expect(recipeNames(wrapper)).toEqual(['Apple Pie', 'Lentil Soup']);
+            expect(wrapper.text()).toContain('Showing 2 of 3 recipes');
+        });
+
+        it('narrows a search', async () => {
+            const { wrapper } = mountPage({}, ['2', '1']);
+            await turnOn(wrapper);
+
+            await wrapper.find('#filter-recipes').setValue('vegan');
+            expect(recipeNames(wrapper)).toEqual(['Lentil Soup']);
+
+            await wrapper.find('#filter-recipes').setValue('pie');
+            expect(emptyText(wrapper)).toBe('No favourite matches the search');
+        });
+
+        it('says how to add one when there are none', async () => {
+            const { wrapper } = mountPage();
+
+            await turnOn(wrapper);
+
+            expect(emptyText(wrapper)).toBe("No favourites yet. Add one with the heart on a recipe's page");
+        });
+
+        it('lasts for the visit, until turned off', async () => {
+            const { wrapper } = mountPage({}, ['2']);
+            await turnOn(wrapper);
+
+            const { wrapper: reopened } = mountPage({}, ['2']);
+            expect(recipeNames(reopened)).toEqual(['Lentil Soup']);
+            await reopened.findComponent({ name: 'FrToggleSwitch' }).find('input').setValue(false);
+
+            expect(recipeNames(mountPage({}, ['2']).wrapper)).toHaveLength(3);
+        });
     });
 
     describe('saved search', () => {

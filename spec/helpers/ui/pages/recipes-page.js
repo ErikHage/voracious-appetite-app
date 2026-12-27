@@ -35,6 +35,27 @@ export function createRecipesPage(world, driver) {
             await driver.open(params.screen);
         },
 
+        /** Turns "Favourites only" on. No parameters. */
+        async showFavouritesOnly(...args) {
+            parseDslArgs(args, {});
+
+            await driver.showFavouritesOnly();
+        },
+
+        /** `recipe`: "Favourites only" is on, and it is the one recipe listed. */
+        async checkListsOnlyFavourite(...args) {
+            const params = parseDslArgs(args, { recipe: alias() });
+
+            await driver.listsOnlyFavourite(world.recipeNamed(params.recipe));
+        },
+
+        /** The list says that there are no favourites yet. No parameters. */
+        async checkHasNoFavourites(...args) {
+            parseDslArgs(args, {});
+
+            await driver.hasNoFavourites();
+        },
+
         /** `recipe`: opens it from the list. */
         async openRecipe(...args) {
             const params = parseDslArgs(args, { recipe: alias() });
@@ -52,7 +73,8 @@ export function createRecipesPage(world, driver) {
         /**
          * Names a recipe from the list, for later steps: `recipe` (the alias)
          * and optional `words: any | several` (how many words its name must
-         * have; default `any`). The first listed recipe that fits is chosen.
+         * have; default `any`). The first listed recipe that fits, and isn't
+         * chosen yet, is chosen.
          */
         async chooseRecipe(...args) {
             const params = parseDslArgs(args, {
@@ -62,6 +84,7 @@ export function createRecipesPage(world, driver) {
 
             world.nameRecipe(params.recipe, await driver.chooseRecipe({
                 severalWords: params.words === 'several',
+                except: world.recipesNamed(),
             }));
         },
 

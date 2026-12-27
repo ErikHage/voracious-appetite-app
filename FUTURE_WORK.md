@@ -20,17 +20,11 @@ the rules.
 Agreed on 2026-12-27, in the order to build them. Each one ships alone, on its own branch, with unit tests,
 UI tests and a changelog entry. Remove its section here when it ships.
 
-What the app saves (favourites, recently viewed, the shopping list, choices) stays in the browser's
+What the app saves (the shopping list, choices) stays in the browser's
 `localStorage`. There is no login, so nothing follows a user between devices.
 
-New buttons on a recipe's page (the heart, Add to shopping list) are icons with a tooltip and a label for
-screen readers, as Share, Print and Copy as text are. Only Cook has its word.
-
-### 7. Favourites and recently viewed
-
-- A heart on a recipe's page, and a "Favourites only" switch on the recipe list.
-- The dashboard shows both lists. Recently viewed keeps the last 8.
-- A recipe that no longer exists is dropped from them quietly.
+A new button on a recipe's page (Add to shopping list) is an icon with a tooltip and a label for screen
+readers, as the heart, Share, Print and Copy as text are. Only Cook has its word.
 
 ### 8. Tidy keywords and ingredient names, in `my-recipes`
 

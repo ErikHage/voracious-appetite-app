@@ -6,11 +6,12 @@
     <fr-card>
       <fr-text-field
           id="filter-recipes"
-          class="mb-4"
+          class="mb-2"
           v-model="recipeFilter"
           placeholder="Search..."
           clearable
       />
+      <fr-toggle-switch v-model="favouritesOnly" class="mb-2" label="Favourites only"/>
       <!-- A row opens its recipe, on a click, Enter or Space -->
       <fr-table
           class="mb-4"
@@ -19,7 +20,7 @@
           :items="filteredRecipes"
           item-value="recipeId"
           :loading="status === 'loading'"
-          :empty-text="recipeFilter ? 'No recipe matches the search' : 'No recipes'"
+          :empty-text="emptyText"
           clickable-rows
       >
         <template #row="{ item }">
@@ -35,9 +36,10 @@
 
 <script>
 import {mapActions, mapState} from "pinia";
-import {FrAlert, FrCard, FrPage, FrTable, FrText, FrTextField} from "@feral-auth/vue-components";
+import {FrAlert, FrCard, FrPage, FrTable, FrText, FrTextField, FrToggleSwitch} from "@feral-auth/vue-components";
 import {useCommonStore} from "@/store";
-import {recipeFilterStorageKey} from "@/utils/constants";
+import {useSavedRecipesStore} from "@/store/saved-recipes";
+import {favouritesOnlyStorageKey, recipeFilterStorageKey} from "@/utils/constants";
 import {matchesRecipeSearch} from "@/utils/recipe-search";
 
 export default {
@@ -50,12 +52,14 @@ export default {
     FrTable,
     FrText,
     FrTextField,
+    FrToggleSwitch,
   },
 
   data() {
     return {
       // sessionStorage keeps the search for this visit only
       recipeFilter: sessionStorage.getItem(recipeFilterStorageKey) || '',
+      favouritesOnly: sessionStorage.getItem(favouritesOnlyStorageKey) === 'true',
     };
   },
 
@@ -67,6 +71,14 @@ export default {
         sessionStorage.removeItem(recipeFilterStorageKey);
       }
     },
+
+    favouritesOnly(isOn) {
+      if (isOn) {
+        sessionStorage.setItem(favouritesOnlyStorageKey, 'true');
+      } else {
+        sessionStorage.removeItem(favouritesOnlyStorageKey);
+      }
+    },
   },
 
   computed: {
@@ -76,16 +88,25 @@ export default {
       status: 'status',
     }),
 
+    ...mapState(useSavedRecipesStore, ['isFavourite']),
+
     filteredRecipes() {
-      let filtered = [...this.recipes];
+      let filtered = this.recipes.filter(({ recipeId }) => !this.favouritesOnly || this.isFavourite(recipeId));
 
       if (this.recipeFilter) {
-        return this.recipes.filter(recipe => matchesRecipeSearch(recipe, this.recipeFilter));
+        return filtered.filter(recipe => matchesRecipeSearch(recipe, this.recipeFilter));
       }
 
       return filtered.sort((a, b) =>
           a.recipeName.localeCompare(b.recipeName)
       );
+    },
+
+    emptyText() {
+      if (this.recipeFilter) {
+        return this.favouritesOnly ? 'No favourite matches the search' : 'No recipe matches the search';
+      }
+      return this.favouritesOnly ? "No favourites yet. Add one with the heart on a recipe's page" : 'No recipes';
     },
   },
 

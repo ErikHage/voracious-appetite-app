@@ -84,6 +84,20 @@ export function createRecipeDetailsPage(world, driver) {
                 world.scalingOf(params.recipe).unscaledYield);
         },
 
+        /** Presses the empty heart, and sees it filled. No parameters. */
+        async addToFavourites(...args) {
+            parseDslArgs(args, {});
+
+            await driver.addToFavourites();
+        },
+
+        /** Presses the filled heart, and sees it empty. No parameters. */
+        async removeFromFavourites(...args) {
+            parseDslArgs(args, {});
+
+            await driver.removeFromFavourites();
+        },
+
         /** `button` (Share | Print | Copy as text): pointing at that icon shows its name. */
         async checkNamesIcon(...args) {
             const params = parseDslArgs(args, { button: iconButton() });

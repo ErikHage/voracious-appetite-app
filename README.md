@@ -15,11 +15,16 @@ The app is served at http://localhost:5175/apps/voracious-appetite/. Logs are wr
 
 ## Dashboard
 
-**Surprise me** opens a random recipe, never the same one twice in a row.
+**Surprise me** opens a random recipe, never the same one twice in a row. **Favourites** and **Recently viewed** (the last 8) are listed once there are some. Both are kept in the browser's `localStorage`, so they don't follow you to another device.
+
+## The recipe list
+
+**Favourites only** narrows the list, and a search in it, to the recipes with a heart. It lasts for the visit, as the search does.
 
 ## A recipe's page
 
 - **Scale** shows the recipe at 1×, 2× or 3×, as soon as one is chosen. The address keeps it (`?scale=2`), for a reload or a bookmark.
+- **The heart** adds the recipe to your favourites, or removes it.
 - **Share** (the share icon) opens a phone's share sheet with a link to the recipe at the scale shown. A computer copies the link.
 - **Print** (the printer icon) prints a one-page sheet: the name, times, yield, ingredients and steps, at the scale shown. The browser's own print command gives the same sheet. **Include when printing**, on the nutrition card, adds a line of nutrition, and is remembered.
 - **Copy as text** (the copy icon) copies what the sheet would print, as plain text.

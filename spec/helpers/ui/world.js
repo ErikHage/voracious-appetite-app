@@ -37,6 +37,11 @@ export function createWorld(page) {
             return recipe;
         },
 
+        /** Every recipe named so far. */
+        recipesNamed() {
+            return [...recipesByAlias.values()];
+        },
+
         /**
          * How a recipe was last scaled: `unscaledYield`, what it showed before
          * as `{ value, kind }`, and `scaledSteps`, the step texts the service

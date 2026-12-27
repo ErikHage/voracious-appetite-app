@@ -9,11 +9,19 @@
          the field's label. Only Cook has its word: a touch screen shows no
          tooltip, so the page's main action can't rely on one -->
     <template v-if="selectedRecipe" #actions>
-      <!-- Two groups, so that a phone wraps between them, not inside one -->
+      <!-- Two groups, so that a phone wraps between them. Close
+           together, the first fits one line of a phone 360 pixels wide -->
       <fr-inline align="end" justify="end" wrap>
-        <fr-inline>
+        <fr-inline gap="small" justify="end" wrap>
           <fr-btn v-if="selectedRecipe.steps.length > 0" icon="mdi-chef-hat" @click="cooking = true">Cook</fr-btn>
           <!-- Below, as beside it a tooltip would cover the next control -->
+          <fr-icon-btn
+              v-fr-tooltip="{ text: heart.label, location: 'bottom' }"
+              :icon="heart.icon"
+              :label="heart.label"
+              size="large"
+              @click="toggleFavourite(selectedRecipe.recipeId)"
+          />
           <fr-icon-btn
               v-fr-tooltip="{ text: 'Share', location: 'bottom' }"
               icon="mdi-share-variant"
@@ -122,6 +130,7 @@ import {
   vFrTooltip,
 } from "@feral-auth/vue-components";
 import {useCommonStore} from "@/store";
+import {useSavedRecipesStore} from "@/store/saved-recipes";
 import {printNutritionStorageKey} from "@/utils/constants";
 import {listsOf, loadTicks, noTicks, saveTicks} from "@/utils/recipe-ticks";
 import {scaleIn, scales, withScale} from "@/utils/recipe-link";
@@ -186,6 +195,14 @@ export default {
       selectedRecipeScaleError: 'selectedRecipeScaleError',
       scalingStatus: 'scalingStatus',
     }),
+    ...mapState(useSavedRecipesStore, ['isFavourite']),
+
+    // Filled in for a favourite, and named for what a press does
+    heart() {
+      return this.isFavourite(this.selectedRecipe.recipeId)
+          ? { icon: 'mdi-heart', label: 'Remove from favourites' }
+          : { icon: 'mdi-heart-outline', label: 'Add to favourites' };
+    },
 
     keywords() {
       if (this.selectedRecipe.keywords?.length > 0) {
@@ -210,12 +227,14 @@ export default {
       'loadSelectedRecipe',
       'scaleSelectedRecipe',
     ]),
+    ...mapActions(useSavedRecipesStore, ['noteViewed', 'toggleFavourite']),
 
     async openRecipe(recipeId) {
       this.ticks = noTicks();
       await this.loadSelectedRecipe(recipeId);
       // Not when the load failed, or another recipe was opened meanwhile
       if (this.selectedRecipe && this.$route.params.recipeId === recipeId) {
+        this.noteViewed(recipeId);
         this.tickedLists = listsOf(this.selectedRecipe);
         this.ticks = loadTicks(recipeId, this.tickedLists);
         // Always loaded at 1x first, which is what the ticks are kept by

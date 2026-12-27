@@ -4,6 +4,7 @@ import { createRouter, createMemoryHistory } from 'vue-router';
 import { mountWithPlugins } from '../../../helpers/mount';
 import RecipeDetailsPage from '@/components/views/RecipeDetailsPage.vue';
 import { useCommonStore } from '@/store';
+import { useSavedRecipesStore } from '@/store/saved-recipes';
 import { recipeText } from '@/utils/recipe-text';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), danger: vi.fn() }));
@@ -289,6 +290,32 @@ describe('RecipeDetailsPage', () => {
 
             expect(toast.danger).toHaveBeenCalledWith('Unable to copy the link');
         });
+    });
+
+    describe('the heart', () => {
+        it.each([
+            ['Add to favourites', 'mdi-heart-outline', []],
+            ['Remove from favourites', 'mdi-heart', ['42']],
+        ])('is named "%s", and does it', async (label, icon, favourites) => {
+            const { wrapper } = await mountPage(recipe);
+            const saved = useSavedRecipesStore();
+            saved.favourites = favourites;
+            await flushPromises();
+            const heart = wrapper.find(`button[aria-label="${label}"]`);
+            expect(heart.find('i').classes()).toContain(icon);
+
+            await heart.trigger('click');
+
+            expect(saved.toggleFavourite).toHaveBeenCalledWith('42');
+        });
+    });
+
+    it('notes the recipe as viewed, once it has loaded', async () => {
+        await mountPage(recipe);
+        expect(useSavedRecipesStore().noteViewed.mock.calls).toEqual([['42']]);
+
+        await mountPage(null, { selectedRecipeError: 'not-found' });
+        expect(useSavedRecipesStore().noteViewed).not.toHaveBeenCalled();
     });
 
     describe('Copy as text', () => {

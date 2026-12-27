@@ -1,9 +1,11 @@
 import {
+    expectChecked,
     expectCount,
     expectNotEmpty,
     expectNotText,
     expectSorted,
     expectText,
+    expectTexts,
     expectThat,
     expectUrl,
     expectVisible,
@@ -30,6 +32,7 @@ export function createRecipesPageDriver(page) {
     const recipeRows = table.getByRole('row')
         .and(page.locator('#page-rows-tbody > tr:not(.fr-table__empty)'));
     const recipeRow = name => table.getByRole('row', { name, exact: true });
+    const favouritesOnly = page.getByRole('checkbox', { name: 'Favourites only', exact: true });
     const counter = page.getByText(/^Showing \d+ of \d+ recipes$/);
 
     async function listedNames(what) {
@@ -66,10 +69,30 @@ export function createRecipesPageDriver(page) {
             await recipeRow(recipe.name).click();
         },
 
-        /** Returns `{ name }` for the first listed recipe that fits. */
-        async chooseRecipe({ severalWords }) {
+        async showFavouritesOnly() {
+            await favouritesOnly.click();
+        },
+
+        async listsOnlyFavourite(recipe) {
+            const what = `listing recipe "${recipe.name}" as the only favourite`;
+
+            await expectChecked(favouritesOnly, true, what);
+            await expectTexts(recipeRows, [recipe.name], what);
+            await expectText(counter, /^Showing 1 of \d+ recipes$/, what);
+        },
+
+        async hasNoFavourites() {
+            const what = 'listing favourites when there are none';
+
+            await listIsEmpty(what);
+            await expectVisible(table.getByText(/^No favourites yet/), what);
+        },
+
+        /** Returns `{ name }` for the first listed recipe that fits, and is none of `except`. */
+        async chooseRecipe({ severalWords, except }) {
             const what = `choosing a recipe${severalWords ? ' with several words in its name' : ''}`;
             const name = (await listedNames(what))
+                .filter(listed => !except.some(({ name: chosen }) => chosen === listed))
                 .find(listed => !severalWords || listed.includes(' '));
 
             expectThat(name !== undefined, 'a recipe in the list that fits', 'none did', what);

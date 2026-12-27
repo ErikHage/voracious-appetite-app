@@ -32,6 +32,10 @@ export function createRecipeDetailsPageDriver(page) {
     const yieldCell = cardTitled(page, 'Time and Yield').getByRole('row')
         .filter({ hasText: /^\s*Yield/ }).locator('td');
 
+    // One button, named for what a press does
+    const emptyHeart = main.getByRole('button', { name: 'Add to favourites', exact: true });
+    const filledHeart = main.getByRole('button', { name: 'Remove from favourites', exact: true });
+
     const steps = cardTitled(page, 'Steps').locator('ol > li');
 
     // The yield as `{ value, kind }`, read once the card shows it
@@ -109,6 +113,16 @@ export function createRecipeDetailsPageDriver(page) {
             await expectHidden(tooltip, `${what}: the tooltip, before`);
             await button.hover();
             await expectVisible(tooltip, what);
+        },
+
+        async addToFavourites() {
+            await emptyHeart.click();
+            await expectVisible(filledHeart, 'adding the recipe to the favourites');
+        },
+
+        async removeFromFavourites() {
+            await filledHeart.click();
+            await expectVisible(emptyHeart, 'removing the recipe from the favourites');
         },
 
         async goBack() {

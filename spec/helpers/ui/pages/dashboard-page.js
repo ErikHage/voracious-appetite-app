@@ -1,6 +1,6 @@
-import { parseDslArgs } from '@feral-auth/ts-simple-dsl';
+import { parseDslArgs, required } from '@feral-auth/ts-simple-dsl';
 
-import { alias, screen } from '../params';
+import { alias, recipeList, screen } from '../params';
 import { createCommandPalette } from '../components/command-palette';
 import { createBreadcrumbs } from '../components/breadcrumbs';
 import { createNav } from '../components/nav';
@@ -31,6 +31,30 @@ export function createDashboardPage(world, driver) {
             const params = parseDslArgs(args, { recipe: alias() });
 
             world.nameRecipe(params.recipe, await driver.surpriseMe());
+        },
+
+        /**
+         * `list` (Favourites | Recently viewed), `recipes: first, second`: that
+         * list links to those recipes, in that order, and no others.
+         */
+        async checkLists(...args) {
+            const params = parseDslArgs(args, { list: recipeList(), recipes: required() });
+
+            await driver.lists(params.list, params.recipes.split(', ').map(name => world.recipeNamed(name)));
+        },
+
+        /** `list` (Favourites | Recently viewed): there is no such list. */
+        async checkHasNo(...args) {
+            const params = parseDslArgs(args, { list: recipeList() });
+
+            await driver.hasNo(params.list);
+        },
+
+        /** `list` (Favourites | Recently viewed), `recipe`: opens it from that list. */
+        async openRecipe(...args) {
+            const params = parseDslArgs(args, { list: recipeList(), recipe: alias() });
+
+            await driver.openRecipe(params.list, world.recipeNamed(params.recipe));
         },
 
         /** The browser is on the dashboard. No parameters. */
