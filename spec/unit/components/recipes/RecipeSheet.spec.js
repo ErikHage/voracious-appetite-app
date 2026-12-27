@@ -37,6 +37,15 @@ describe('RecipeSheet', () => {
         expect(textsOf(sheet, 'ol li')).toEqual(['Brown the beef.', 'Simmer.']);
     });
 
+    it('shows no 0 where no amount is set', () => {
+        const ingredients = [
+            { name: 'Salt', quantity: { value: 0, kind: '' }, notes: 'to taste' },
+            { name: 'Fresh Herbs', quantity: { value: 0, kind: 'garnish' }, notes: '' },
+        ];
+
+        expect(textsOf(mountSheet({ recipe: { ...recipe, ingredients } }), 'ul li')).toEqual(['Salt, to taste', 'garnish Fresh Herbs']);
+    });
+
     it('leaves out the keywords, and the nutrition unless asked for it', () => {
         const sheet = mountSheet();
 

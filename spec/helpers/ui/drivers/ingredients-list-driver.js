@@ -15,10 +15,10 @@ export function createIngredientsListDriver(page) {
             await expectNotEmpty(card.getByRole('row'), what);
             const rows = await rowTexts(card);
 
-            // A tick box, a quantity, then a name (with any notes after it). The unit can
-            // be blank, but the amount can't
+            // A tick box, a quantity, then a name (with any notes after it). A
+            // quantity can be blank, where no amount is set, but never 0
             expectEach(rows, row => row.length === 3, 'a tick box, a quantity and a name', what);
-            expectEach(rows, ([, quantity]) => /^\S/.test(quantity), 'led by an amount', what);
+            expectEach(rows, ([, quantity]) => !/^0( |$)/.test(quantity), 'without an amount of 0', what);
             expectEach(rows, ([, , name]) => name !== '', 'named', what);
         },
 

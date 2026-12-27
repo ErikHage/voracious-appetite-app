@@ -15,6 +15,15 @@ const recipe = {
 };
 
 describe('recipeText', () => {
+    it('gives no 0 for an ingredient with no amount set', () => {
+        const ingredients = [
+            { name: 'Salt', quantity: { value: 0, kind: '' }, notes: 'to taste' },
+            { name: 'Fresh Herbs', quantity: { value: 0, kind: 'garnish' }, notes: '' },
+        ];
+
+        expect(recipeText({ ...recipe, ingredients })).toContain('Ingredients\n- Salt, to taste\n- garnish Fresh Herbs\n');
+    });
+
     it('gives what the printed sheet does, and nothing more', () => {
         expect(recipeText(recipe)).toBe(`Beef Stew
 Prep: 20 minutes

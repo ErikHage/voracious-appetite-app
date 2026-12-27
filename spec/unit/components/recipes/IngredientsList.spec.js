@@ -26,6 +26,19 @@ describe('IngredientsList', () => {
         expect(rows[2].find('.quantity-col').text()).toBe('3');
     });
 
+    it('shows no 0 where no amount is set, but keeps the unit', () => {
+        const wrapper = mountWithPlugins(IngredientsList, {
+            props: {
+                ingredients: [
+                    { name: 'salt', quantity: { value: 0, kind: '' }, notes: 'to taste' },
+                    { name: 'herbs', quantity: { value: 0, kind: 'garnish' } },
+                ],
+            },
+        });
+
+        expect(wrapper.findAll('.quantity-col').map(cell => cell.text())).toEqual(['', 'garnish']);
+    });
+
     it('says there are no ingredients by default', () => {
         const wrapper = mountWithPlugins(IngredientsList);
 

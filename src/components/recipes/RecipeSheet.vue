@@ -12,7 +12,7 @@
       <h2>Ingredients</h2>
       <ul>
         <li v-for="(ingredient, index) in recipe.ingredients" :key="index">
-          <strong>{{ amountOf(ingredient) }}</strong> {{ ingredient.name }}<em v-if="ingredient.notes">, {{ ingredient.notes }}</em>
+          <template v-if="amountOf(ingredient)"><strong>{{ amountOf(ingredient) }}</strong>{{ ' ' }}</template>{{ ingredient.name }}<em v-if="ingredient.notes">, {{ ingredient.notes }}</em>
         </li>
       </ul>
       <h2>Steps</h2>

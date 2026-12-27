@@ -18,7 +18,8 @@
           </td>
           <td class="quantity-col" shrink data-align="end">
             <fr-text as="label" variant="inherit" :for="tickId(ingredient.index)" v-bind="tickedLook(ingredient.index)">
-              <fr-text as="span" variant="inherit" weight="bold">{{ ingredient.quantity.value }}</fr-text>
+              <!-- 0 means that no amount is set, as for salt to taste -->
+              <fr-text v-if="ingredient.quantity.value" as="span" variant="inherit" weight="bold">{{ ingredient.quantity.value }}</fr-text>
               {{ toDisplayUnit(ingredient.quantity.kind) }}
             </fr-text>
           </td>
