@@ -22,10 +22,6 @@ UI tests and a changelog entry. Remove its section here when it ships.
 What the app saves (favourites, recently viewed, the shopping list, choices) stays in the browser's
 `localStorage`. There is no login, so nothing follows a user between devices.
 
-### 1. Surprise me
-
-A dashboard button that opens a random recipe, from all of them. Never the same one twice in a row.
-
 ### 2. Recipe page buttons
 
 - **Cook keeps its icon and word,** as the page's main action.

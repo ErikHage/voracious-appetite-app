@@ -13,6 +13,10 @@ Run these from Git Bash. `recipes-service` must be checked out next to this proj
 
 The app is served at http://localhost:5175/apps/voracious-appetite/. Logs are written to `.run/`.
 
+## Dashboard
+
+**Surprise me** opens a random recipe, never the same one twice in a row.
+
 ## A recipe's page
 
 - **Scale** shows the recipe at 1×, 2× or 3×.

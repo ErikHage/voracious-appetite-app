@@ -8,4 +8,12 @@ test.describe('Dashboard', () => {
 
         await recipesPage.checkIsShown();
     });
+
+    test('opens a recipe from its Surprise me button', async ({ dashboardPage, recipeDetailsPage }) => {
+        await dashboardPage.open();
+
+        await dashboardPage.surpriseMe('recipe: surprise');
+
+        await recipeDetailsPage.checkShows('recipe: surprise');
+    });
 });

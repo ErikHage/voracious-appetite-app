@@ -1,6 +1,6 @@
 import { parseDslArgs } from '@feral-auth/ts-simple-dsl';
 
-import { screen } from '../params';
+import { alias, screen } from '../params';
 import { createCommandPalette } from '../components/command-palette';
 import { createBreadcrumbs } from '../components/breadcrumbs';
 import { createNav } from '../components/nav';
@@ -24,6 +24,13 @@ export function createDashboardPage(world, driver) {
             parseDslArgs(args, {});
 
             await driver.goToRecipes();
+        },
+
+        /** `recipe`: follows the Surprise me button, and names the recipe it opened. */
+        async surpriseMe(...args) {
+            const params = parseDslArgs(args, { recipe: alias() });
+
+            world.nameRecipe(params.recipe, await driver.surpriseMe());
         },
 
         /** The browser is on the dashboard. No parameters. */
