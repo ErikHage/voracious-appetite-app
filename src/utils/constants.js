@@ -21,6 +21,9 @@ export const recentlyViewedStorageKey = 'voracious-appetite.recentlyViewed';
 // The keywords the recipe list is narrowed to, as a JSON list
 export const keywordFilterStorageKey = 'voracious-appetite.keywordFilter';
 
+// The ingredients chosen on "What can I make?", as a JSON list
+export const pickedIngredientsStorageKey = 'voracious-appetite.pickedIngredients';
+
 // 'true' when the recipe list shows only the favourites
 export const favouritesOnlyStorageKey = 'voracious-appetite.favouritesOnly';
 

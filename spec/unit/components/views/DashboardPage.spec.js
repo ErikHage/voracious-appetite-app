@@ -38,6 +38,14 @@ describe('DashboardPage', () => {
         expect(router.push).toHaveBeenCalledWith('/recipes');
     });
 
+    it('navigates to What can I make?', async () => {
+        const { router, button } = mountPage();
+
+        await button('What can I make?').trigger('click');
+
+        expect(router.push).toHaveBeenCalledWith('/what-can-i-make');
+    });
+
     describe('favourites and recently viewed', () => {
         const pie = { recipeId: 'pie-id', recipeName: 'Apple Pie' };
         const stew = { recipeId: 'stew-id', recipeName: 'Beef Stew' };

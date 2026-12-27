@@ -5,6 +5,7 @@ import { createDashboardPage } from './pages/dashboard-page';
 import { createRecipeDetailsPage } from './pages/recipe-details-page';
 import { createRecipeEditorPage } from './pages/recipe-editor-page';
 import { createRecipesPage } from './pages/recipes-page';
+import { createWhatCanIMakePage } from './pages/what-can-i-make-page';
 
 /**
  * The one thing a spec imports.
@@ -39,5 +40,9 @@ export const test = base.extend({
 
     recipeEditorPage: async ({ world }, use) => {
         await use(createRecipeEditorPage(world, world.drivers.recipeEditorPage));
+    },
+
+    whatCanIMakePage: async ({ world }, use) => {
+        await use(createWhatCanIMakePage(world, world.drivers.whatCanIMakePage));
     },
 });

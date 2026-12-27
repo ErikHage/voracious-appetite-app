@@ -1,12 +1,13 @@
 import { activeViewFor, crumbsFor, sections } from '@/utils/navigation';
 
 describe('navigation', () => {
-    it('links Home, Recipes and the Recipe editor, in one section with no heading, each named by its route', () => {
+    it('links each page, in one section with no heading, each named by its route', () => {
         expect(sections).toHaveLength(1);
         expect(sections[0].label).toBeUndefined();
         expect(sections[0].items.map(item => [item.title, item.to, item.value])).toEqual([
             ['Home', '/', 'dashboard'],
             ['Recipes', '/recipes', 'recipes-list'],
+            ['What can I make?', '/what-can-i-make', 'what-can-i-make'],
             ['Recipe editor', '/recipe-editor', 'recipe-editor'],
         ]);
     });
@@ -15,6 +16,7 @@ describe('navigation', () => {
         ['/', 'dashboard'],
         ['/recipes', 'recipes-list'],
         ['/recipes/beef-stew', 'recipes-list'],
+        ['/what-can-i-make', 'what-can-i-make'],
         ['/recipe-editor', 'recipe-editor'],
         ['/recipesx', ''],
         ['/unknown', ''],

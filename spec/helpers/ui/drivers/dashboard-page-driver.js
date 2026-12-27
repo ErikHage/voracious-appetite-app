@@ -10,6 +10,8 @@ export function createDashboardPageDriver(page) {
     const recipesButton = main.getByRole('button', { name: 'Recipes', exact: true });
     const surpriseButton = main.getByRole('button', { name: 'Surprise me', exact: true });
 
+    const whatCanIMakeButton = main.getByRole('button', { name: 'What can I make?', exact: true });
+
     const linksIn = list => cardTitled(page, list).getByRole('link');
 
     return {
@@ -20,6 +22,10 @@ export function createDashboardPageDriver(page) {
 
         async goToRecipes() {
             await recipesButton.click();
+        },
+
+        async goToWhatCanIMake() {
+            await whatCanIMakeButton.click();
         },
 
         /**

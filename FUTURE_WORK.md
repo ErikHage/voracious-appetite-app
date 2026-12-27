@@ -26,18 +26,6 @@ What the app saves (the shopping list, choices) stays in the browser's
 A new button on a recipe's page (Add to shopping list) is an icon with a tooltip and a label for screen
 readers, as the heart, Share, Print and Copy as text are. Only Cook has its word.
 
-### 11. What can I make?
-
-Its own page, linked from the drawer and the dashboard. The user picks ingredients they have. It is not a pantry
-that the app remembers.
-
-It needs the `ingredientNames` that recipes-service gives in `GET /recipes`. Deploy that service first.
-
-- Recipes that use the most of the picks come first, then those that need the fewest others. Each says so:
-  "Uses 3 of 3, needs 4 more".
-- Salt, pepper and water never count as missing.
-- Names match exactly, so `Butter` doesn't find peanut butter. `Unsalted Butter` is a pick of its own.
-
 ### 12. Shopping list
 
 - **Adding a recipe saves a copy of its ingredients,** at the scale shown, so that the open list needs no signal

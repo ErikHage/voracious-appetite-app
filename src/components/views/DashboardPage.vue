@@ -16,6 +16,7 @@
         <fr-inline justify="center" wrap>
           <fr-btn @click="goToRecipesList">Recipes</fr-btn>
           <fr-btn icon="mdi-dice-multiple" :loading="surprising" @click="surpriseMe">Surprise me</fr-btn>
+          <fr-btn icon="mdi-fridge" @click="goToWhatCanIMake">What can I make?</fr-btn>
         </fr-inline>
       </fr-card>
       <!-- Only once there is something in them. A recipe that no longer
@@ -97,6 +98,10 @@ export default {
 
     goToRecipesList() {
       this.$router.push("/recipes");
+    },
+
+    goToWhatCanIMake() {
+      this.$router.push("/what-can-i-make");
     },
 
     // The recipes may not have loaded yet, as this is the first page

@@ -16,6 +16,7 @@ import { createRecipesPageDriver } from './recipes-page-driver';
 import { createSharedLinkDriver } from './shared-link-driver';
 import { createTimeAndYieldDriver } from './time-and-yield-driver';
 import { createTimersDriver } from './timers-driver';
+import { createWhatCanIMakePageDriver } from './what-can-i-make-page-driver';
 
 /** Builds each driver once per test, over Playwright's `page`. */
 export function createDrivers(page) {
@@ -24,6 +25,7 @@ export function createDrivers(page) {
         breadcrumbs: createBreadcrumbsDriver(page),
         cookMode: createCookModeDriver(page),
         dashboardPage: createDashboardPageDriver(page),
+        ingredientPicker: createCountedPickerDriver(page, 'Ingredients'),
         ingredientsList: createIngredientsListDriver(page),
         nav: createNavDriver(page),
         nutritionInfo: createNutritionInfoDriver(page),
@@ -38,5 +40,6 @@ export function createDrivers(page) {
         sharedLink: createSharedLinkDriver(page),
         timeAndYield: createTimeAndYieldDriver(page),
         timers: createTimersDriver(page),
+        whatCanIMakePage: createWhatCanIMakePageDriver(page),
     };
 }

@@ -26,6 +26,13 @@ export function createDashboardPage(world, driver) {
             await driver.goToRecipes();
         },
 
+        /** Follows the What can I make? button on the page itself. No parameters. */
+        async goToWhatCanIMake(...args) {
+            parseDslArgs(args, {});
+
+            await driver.goToWhatCanIMake();
+        },
+
         /** `recipe`: follows the Surprise me button, and names the recipe it opened. */
         async surpriseMe(...args) {
             const params = parseDslArgs(args, { recipe: alias() });

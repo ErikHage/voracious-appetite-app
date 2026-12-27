@@ -17,6 +17,7 @@ import { expectAttribute, expectCount } from './assertions';
 const destinations = {
     home: 'Home',
     recipes: 'Recipes',
+    'what can i make': 'What can I make?',
     'recipe editor': 'Recipe editor',
 };
 

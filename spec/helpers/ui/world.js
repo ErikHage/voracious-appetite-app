@@ -12,6 +12,7 @@ import { createDrivers } from './drivers/drivers';
  */
 export function createWorld(page) {
     const recipesByAlias = new Map();
+    const ingredientsByAlias = new Map();
     const scalingsByAlias = new Map();
     const draftsByAlias = new Map();
     const fileNamesByAlias = new Map();
@@ -35,6 +36,24 @@ export function createWorld(page) {
             }
 
             return recipe;
+        },
+
+        /** Ingredients chosen together, by their names. */
+        nameIngredients(alias, names) {
+            if (ingredientsByAlias.has(alias)) {
+                throw new Error(`ingredients called "${alias}" are already chosen in this test -- give the others another name`);
+            }
+            ingredientsByAlias.set(alias, names);
+        },
+
+        ingredientsNamed(alias) {
+            const names = ingredientsByAlias.get(alias);
+
+            if (names === undefined) {
+                throw new Error(`no ingredients called "${alias}" in this test -- choose some first with whatCanIMakePage.pickMostUsed('ingredients: ${alias}', 'count: ...')`);
+            }
+
+            return names;
         },
 
         /** Every recipe named so far. */
@@ -94,6 +113,7 @@ export function createWorld(page) {
          */
         async cleanup() {
             recipesByAlias.clear();
+            ingredientsByAlias.clear();
             scalingsByAlias.clear();
             draftsByAlias.clear();
             fileNamesByAlias.clear();

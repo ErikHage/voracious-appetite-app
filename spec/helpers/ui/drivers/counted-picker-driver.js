@@ -5,8 +5,8 @@ const optionFor = value => new RegExp(`^${value.replace(/[.*+?^${}()|[\]\\]/g, '
 
 /**
  * A picker whose options each say how many recipes have them, as Playwright sees
- * it: Keywords on the recipe list, by its `name`. What a choice does to the page
- * is the page driver's to check.
+ * it: Keywords on the recipe list, and Ingredients on "What can I make?", by its
+ * `name`. What a choice does to the page is the page driver's to check.
  */
 export function createCountedPickerDriver(page, name) {
     const picker = page.getByRole('combobox', { name, exact: true });
