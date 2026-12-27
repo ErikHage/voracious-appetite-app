@@ -205,6 +205,49 @@ describe('useCommonStore', () => {
             expect(store.selectedRecipeScale).toBe(1);
         });
 
+        it('shows the last scale asked for, though an earlier answer comes after it', async () => {
+            const answers = {};
+            recipesApi.getRecipeById.mockImplementation((id, scale) => new Promise((resolve) => { answers[scale] = resolve; }));
+            const first = store.scaleSelectedRecipe('42', 2);
+            const second = store.scaleSelectedRecipe('42', 3);
+
+            answers[3]({ ...recipe, recipeName: 'Stew at 3' });
+            await second;
+            answers[2]({ ...recipe, recipeName: 'Stew at 2' });
+            await first;
+
+            expect(store.selectedRecipe.recipeName).toBe('Stew at 3');
+            expect(store.selectedRecipeScale).toBe(3);
+        });
+
+        it('is still loading when only an earlier scale has answered', async () => {
+            const answers = {};
+            recipesApi.getRecipeById.mockImplementation((id, scale) => new Promise((resolve) => { answers[scale] = resolve; }));
+            const first = store.scaleSelectedRecipe('42', 2);
+            store.scaleSelectedRecipe('42', 3);
+
+            answers[2]({ ...recipe, recipeName: 'Stew at 2' });
+            await first;
+
+            expect(store.selectedRecipe).toEqual(recipe);
+            expect(store.scalingStatus).toBe('loading');
+        });
+
+        it('ignores the answer when the same recipe was opened again meanwhile', async () => {
+            let answer;
+            recipesApi.getRecipeById.mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }));
+            const scaling = store.scaleSelectedRecipe('42', 2);
+            recipesApi.getRecipeById.mockResolvedValueOnce(recipe);
+            await store.loadSelectedRecipe('42');
+            expect(store.scalingStatus).toBe('idle');
+
+            answer({ ...recipe, recipeName: 'Scaled Stew' });
+            await scaling;
+
+            expect(store.selectedRecipe).toEqual(recipe);
+            expect(store.selectedRecipeScale).toBe(1);
+        });
+
         it('ignores a failure when another recipe was opened meanwhile', async () => {
             let fail;
             recipesApi.getRecipeById.mockReturnValue(new Promise((resolve, reject) => { fail = reject; }));

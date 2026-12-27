@@ -4,27 +4,32 @@
        gap, both across and down. Nutrition grows to meet the bottom of the
        ingredients, so a long list leaves no hole in the left column -->
   <fr-page :title="selectedRecipe?.recipeName">
-    <!-- The recipe is fetched again at the chosen scale. It stays shown
-         while that load runs. The button lines up with the field, under
-         the field's label -->
+    <!-- Choosing a scale fetches the recipe again at it. The recipe stays
+         shown while that load runs. The buttons line up with the field, under
+         the field's label. Only Cook has its word: a touch screen shows no
+         tooltip, so the page's main action can't rely on one -->
     <template v-if="selectedRecipe" #actions>
       <!-- Two groups, so that a phone wraps between them, not inside one -->
       <fr-inline align="end" justify="end" wrap>
-        <fr-inline align="end">
+        <fr-inline>
           <fr-btn v-if="selectedRecipe.steps.length > 0" icon="mdi-chef-hat" @click="cooking = true">Cook</fr-btn>
-          <fr-btn color="neutral" icon="mdi-printer" @click="printRecipe">Print</fr-btn>
-        </fr-inline>
-        <fr-inline align="end">
-          <fr-select
-              v-model="scale"
-              label="Scale"
-              :options="scales"
-              width="7rem"
+          <!-- Below, as beside it the tooltip would cover the select -->
+          <fr-icon-btn
+              v-fr-tooltip="{ text: 'Print', location: 'bottom' }"
+              icon="mdi-printer"
+              label="Print"
+              size="large"
+              @click="printRecipe"
           />
-          <fr-btn field-height :loading="scalingStatus === 'loading'" @click="scaleRecipe">
-            Scale
-          </fr-btn>
         </fr-inline>
+        <fr-select
+            :model-value="scale"
+            label="Scale"
+            :options="scales"
+            :loading="scalingStatus === 'loading'"
+            width="7rem"
+            @update:model-value="scaleRecipe"
+        />
       </fr-inline>
     </template>
     <template v-if="selectedRecipe">
@@ -91,12 +96,14 @@ import {
   FrAlert,
   FrBtn,
   FrCol,
+  FrIconBtn,
   FrInline,
   FrPage,
   FrRow,
   FrSelect,
   FrSkeleton,
   FrText,
+  vFrTooltip,
 } from "@feral-auth/vue-components";
 import {useCommonStore} from "@/store";
 import {listsOf, loadTicks, noTicks, saveTicks} from "@/utils/recipe-ticks";
@@ -116,6 +123,7 @@ export default {
     FrAlert,
     FrBtn,
     FrCol,
+    FrIconBtn,
     FrInline,
     FrPage,
     FrRow,
@@ -128,6 +136,10 @@ export default {
     RecipeSheet,
     RecipeSource,
     TimeAndYield,
+  },
+
+  directives: {
+    FrTooltip: vFrTooltip,
   },
 
   data() {
@@ -197,10 +209,14 @@ export default {
       window.print();
     },
 
-    async scaleRecipe() {
-      await this.scaleSelectedRecipe(this.$route.params.recipeId, this.scale);
-      // After a failure, the select shows the scale that is still shown
-      this.scale = this.selectedRecipeScale;
+    async scaleRecipe(scale) {
+      this.scale = scale;
+      await this.scaleSelectedRecipe(this.$route.params.recipeId, scale);
+      // After a failure, the select goes back to the scale that is still
+      // shown. Not while a scale chosen since is loading
+      if (this.scalingStatus !== 'loading') {
+        this.scale = this.selectedRecipeScale;
+      }
     },
   },
 

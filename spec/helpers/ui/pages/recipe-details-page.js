@@ -1,6 +1,6 @@
 import { parseDslArgs } from '@feral-auth/ts-simple-dsl';
 
-import { alias, scaleFactor } from '../params';
+import { alias, iconButton, scaleFactor } from '../params';
 import { createCommandPalette } from '../components/command-palette';
 import { createBreadcrumbs } from '../components/breadcrumbs';
 import { createCookMode } from '../components/cook-mode';
@@ -61,7 +61,7 @@ export function createRecipeDetailsPage(world, driver) {
 
         /**
          * `recipe`, `by` (1, 2 or 3): scales the shown recipe with the
-         * page's "Scale" select and button.
+         * page's "Scale" select, which must be at another scale.
          */
         async scale(...args) {
             const params = parseDslArgs(args, { recipe: alias(), by: scaleFactor() });
@@ -76,6 +76,13 @@ export function createRecipeDetailsPage(world, driver) {
 
             await driver.showsScaled(world.recipeNamed(params.recipe), Number(params.by),
                 world.scalingOf(params.recipe).unscaledYield);
+        },
+
+        /** `button` (Print): pointing at that icon shows its name. */
+        async checkNamesIcon(...args) {
+            const params = parseDslArgs(args, { button: iconButton() });
+
+            await driver.namesIcon(params.button);
         },
 
         /** Reloads the page in the browser. No parameters. */

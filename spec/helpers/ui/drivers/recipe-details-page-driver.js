@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 
-import { expectNotEmpty, expectText, expectThat, expectTitle, expectUrl, expectVisible } from './assertions';
+import { expectHidden, expectNotEmpty, expectText, expectThat, expectTitle, expectUrl, expectVisible } from './assertions';
 import { cardTitled } from './cards';
 import { openOn, urlOf } from './screens';
 import { recipesServiceUrl } from '../setup/config';
@@ -29,7 +29,6 @@ export function createRecipeDetailsPageDriver(page) {
     // click, and the input inside it, which alone carries the label
     const scaleSelect = main.getByRole('combobox')
         .filter({ has: page.getByRole('combobox', { name: 'Scale', exact: true }) });
-    const scaleButton = main.getByRole('button', { name: 'Scale', exact: true });
     const yieldCell = cardTitled(page, 'Time and Yield').getByRole('row')
         .filter({ hasText: /^\s*Yield/ }).locator('td');
 
@@ -98,13 +97,27 @@ export function createRecipeDetailsPageDriver(page) {
             expectThat(await heading.count() === 0, 'no recipe heading', 'a heading', what);
         },
 
+        /** The button shows no text of its own, and a tooltip with its name while the mouse is on it. */
+        async namesIcon(name) {
+            const what = `pointing at the ${name} button`;
+            const button = main.getByRole('button', { name, exact: true });
+            // On <body>, not in the page's main part. Its text, as the element
+            // with the role fills the page even while the tooltip is shut
+            const tooltip = page.getByRole('tooltip').getByText(name, { exact: true });
+
+            await expectText(button, '', what);
+            await expectHidden(tooltip, `${what}: the tooltip, before`);
+            await button.hover();
+            await expectVisible(tooltip, what);
+        },
+
         async reload() {
             await page.reload();
         },
 
         /**
-         * Scales the shown recipe `by` 1, 2 or 3 with the page's own
-         * controls, and returns once the service answered. Returns what later
+         * Scales the shown recipe `by` 1, 2 or 3 with the page's own select,
+         * which must be at another scale, and returns once the service answered. Returns what later
          * checks compare against: `unscaledYield`, the yield shown before, as
          * `{ value, kind }`, and `scaledSteps`, the step texts it answered.
          */
@@ -122,7 +135,6 @@ export function createRecipeDetailsPageDriver(page) {
 
             await scaleSelect.click();
             await page.getByRole('option', { name: String(by), exact: true }).click();
-            await scaleButton.click();
 
             const response = await answered;
             expectThat(response !== null, `the app to call ${scaledUrl}`, 'no such call in 10 seconds', what);

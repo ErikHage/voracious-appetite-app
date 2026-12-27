@@ -41,6 +41,14 @@ test.describe('Recipe details page', () => {
         await recipeDetailsPage.steps.checkScaled('recipe: chosen');
     });
 
+    test('names its icon buttons when pointed at', async ({ recipesPage, recipeDetailsPage }) => {
+        await recipesPage.open();
+        await recipesPage.chooseRecipe('recipe: chosen');
+        await recipesPage.openRecipe('recipe: chosen');
+
+        await recipeDetailsPage.checkNamesIcon('button: Print');
+    });
+
     test('shows the same recipe after a reload', async ({ recipesPage, recipeDetailsPage }) => {
         await recipesPage.open();
         await recipesPage.chooseRecipe('recipe: chosen');

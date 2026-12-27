@@ -22,12 +22,8 @@ UI tests and a changelog entry. Remove its section here when it ships.
 What the app saves (favourites, recently viewed, the shopping list, choices) stays in the browser's
 `localStorage`. There is no login, so nothing follows a user between devices.
 
-### 2. Recipe page buttons
-
-- **Cook keeps its icon and word,** as the page's main action.
-- **Print becomes an icon with a tooltip.** So are the buttons added later: Copy, Share, the heart and Add to
-  shopping list. A touch screen shows no tooltip, so each also has a label for screen readers.
-- **Choosing a scale applies it at once.** The Scale button goes.
+New buttons on a recipe's page (Copy, Share, the heart, Add to shopping list) are icons with a tooltip and a
+label for screen readers, as Print is. Only Cook has its word.
 
 ### 3. Nutrition on the printed sheet
 

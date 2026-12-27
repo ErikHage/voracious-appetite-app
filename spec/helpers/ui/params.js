@@ -17,6 +17,9 @@ export const screen = () => optional().allowedValues('desktop', 'phone').withDef
 /** A scale the recipe page offers, `1 | 2 | 3`. A typo fails at parse time. */
 export const scaleFactor = () => required().allowedValues('1', '2', '3');
 
+/** A button on the recipe page that shows only an icon, by its name. A typo fails at parse time. */
+export const iconButton = () => required().allowedValues('Print');
+
 /** An item's place in a list, counting from 1. */
 export const position = () => required().allowedValues('1', '2', '3');
 

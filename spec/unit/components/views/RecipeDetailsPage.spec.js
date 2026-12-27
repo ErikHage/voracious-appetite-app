@@ -104,7 +104,7 @@ describe('RecipeDetailsPage', () => {
         const print = vi.spyOn(window, 'print').mockImplementation(() => {});
         const { wrapper } = await mountPage(recipe, { selectedRecipeScale: 2 });
 
-        await wrapper.findAll('button').find(button => button.text() === 'Print').trigger('click');
+        await wrapper.find('button[aria-label="Print"]').trigger('click');
 
         expect(print).toHaveBeenCalledOnce();
         expect(wrapper.findComponent({ name: 'RecipeSheet' }).props()).toEqual({ recipe, scale: 2 });
@@ -207,17 +207,15 @@ describe('RecipeDetailsPage', () => {
 
     describe('scaling', () => {
         const scaleSelect = wrapper => wrapper.findComponent({ name: 'FrSelect' });
-        const scaleButton = wrapper => wrapper.findAll('button').find(button => button.text() === 'Scale');
         const choose = async (wrapper, scale) => {
             scaleSelect(wrapper).vm.$emit('update:modelValue', scale);
             await flushPromises();
         };
 
-        it('shows no scale controls until the recipe is loaded', async () => {
+        it('shows no scale select until the recipe is loaded', async () => {
             const { wrapper } = await mountPage(null);
 
             expect(scaleSelect(wrapper).exists()).toBe(false);
-            expect(scaleButton(wrapper)).toBeUndefined();
         });
 
         it('offers the scales 1, 2 and 3, starting at 1', async () => {
@@ -228,15 +226,13 @@ describe('RecipeDetailsPage', () => {
             expect(scaleSelect(wrapper).props('label')).toBe('Scale');
         });
 
-        it('loads the recipe again at the chosen scale', async () => {
+        it('loads the recipe again as soon as a scale is chosen', async () => {
             const { wrapper, store } = await mountPage(recipe);
             store.scaleSelectedRecipe.mockImplementation(async (id, scale) => {
                 store.selectedRecipeScale = scale;
             });
 
             await choose(wrapper, 3);
-            await scaleButton(wrapper).trigger('click');
-            await flushPromises();
 
             expect(store.scaleSelectedRecipe).toHaveBeenCalledWith('42', 3);
             expect(scaleSelect(wrapper).props('modelValue')).toBe(3);
@@ -249,8 +245,6 @@ describe('RecipeDetailsPage', () => {
             });
 
             await choose(wrapper, 3);
-            await scaleButton(wrapper).trigger('click');
-            await flushPromises();
 
             expect(scaleSelect(wrapper).props('modelValue')).toBe(2);
             expect(wrapper.find('.fr-alert').text()).toContain('Unable to scale this recipe');
@@ -258,11 +252,26 @@ describe('RecipeDetailsPage', () => {
             expect(wrapper.find('h1').text()).toBe('Beef Stew');
         });
 
-        it('shows the button as loading while a scaled load runs', async () => {
+        it('shows the select as loading while a scaled load runs', async () => {
             const { wrapper } = await mountPage(recipe, { scalingStatus: 'loading' });
 
-            const button = wrapper.findAllComponents({ name: 'FrBtn' }).find(btn => btn.text() === 'Scale');
-            expect(button.props('loading')).toBe(true);
+            expect(scaleSelect(wrapper).props('loading')).toBe(true);
+        });
+
+        it('keeps the scale chosen last while it loads, when an earlier one has answered', async () => {
+            const { wrapper, store } = await mountPage(recipe);
+            const answers = {};
+            store.scaleSelectedRecipe.mockImplementation((id, scale) => {
+                store.scalingStatus = 'loading';
+                return new Promise((resolve) => { answers[scale] = resolve; });
+            });
+            await choose(wrapper, 2);
+            await choose(wrapper, 3);
+
+            answers[2]();
+            await flushPromises();
+
+            expect(scaleSelect(wrapper).props('modelValue')).toBe(3);
         });
 
         it('shows no scale error while none is set', async () => {
