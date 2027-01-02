@@ -28,6 +28,22 @@ test.describe('Recipe editor', () => {
         await recipeEditorPage.checkDownloads('recipe: fries');
     });
 
+    test('copies the file, and says so', async ({ recipeEditorPage }) => {
+        await recipeEditorPage.open();
+        await recipeEditorPage.fillIn('recipe: fries');
+        await recipeEditorPage.convertToJson();
+
+        await recipeEditorPage.checkCopies('recipe: fries');
+    });
+
+    test('says so when the browser refuses the copy', async ({ recipeEditorPage }) => {
+        await recipeEditorPage.open();
+        await recipeEditorPage.fillIn('recipe: fries');
+        await recipeEditorPage.convertToJson();
+
+        await recipeEditorPage.checkSaysCopyWasRefused();
+    });
+
     test('fixes the numbers and the step numbers of an old recipe file', async ({ recipeEditorPage }) => {
         await recipeEditorPage.open();
         await recipeEditorPage.loadOldRecipeFile('recipe: flounder');

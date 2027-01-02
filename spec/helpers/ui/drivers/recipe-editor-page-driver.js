@@ -65,6 +65,7 @@ export function createRecipeEditorPageDriver(page) {
     const button = name => page.getByRole('button', { name, exact: true });
     const json = page.getByRole('region', { name: 'Recipe JSON' });
     const problems = page.locator('#recipe-problems');
+    const toast = page.locator('.fr-snackbar-queue__toast').getByRole('status');
 
     async function type(label, value, within = page) {
         await within.getByLabel(label, { exact: true }).fill(fieldText(value));
@@ -191,6 +192,26 @@ export function createRecipeEditorPageDriver(page) {
 
             expectEqual(download.suggestedFilename(), loadedFile ?? fileNameFor(draft.recipeName), `${what}, its file name`);
             expectEqual(JSON.parse(await readFile(await download.path(), 'utf8')), shown, `${what}, its content`);
+        },
+
+        async copies(draft) {
+            const what = `copying the JSON of "${draft.recipeName}"`;
+            const shown = await shownFile(what);
+
+            await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+            await button('Copy').click();
+
+            await expectText(toast, 'JSON copied', what);
+            expectEqual(JSON.parse(await page.evaluate(() => navigator.clipboard.readText())), shown, what);
+        },
+
+        async saysCopyWasRefused() {
+            await page.evaluate(() => {
+                navigator.clipboard.writeText = () => Promise.reject(new DOMException('Refused', 'NotAllowedError'));
+            });
+            await button('Copy').click();
+
+            await expectText(page.locator('.fr-snackbar-queue__toast'), /Unable to copy the JSON/, 'a refused copy');
         },
 
         async findsNoProblems() {

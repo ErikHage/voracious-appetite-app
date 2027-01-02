@@ -6,6 +6,9 @@ import { ApiError } from '@/api/error-handler';
 import { recipeDraftStorageKey } from '@/utils/constants';
 import { draftFromRecipe } from '@/utils/recipe-draft';
 
+const toast = { success: vi.fn(), danger: vi.fn() };
+vi.mock('@feral-auth/vue-components', async importOriginal => ({ ...await importOriginal(), useToast: () => toast }));
+
 vi.mock('@/api/recipes-api', () => ({
     default: { validateRecipe: vi.fn() },
 }));
@@ -291,7 +294,23 @@ describe('RecipeEditorPage', () => {
         await flushPromises();
 
         expect(writeText).toHaveBeenCalledWith(wrapper.find('#recipe-json').text());
-        expect(wrapper.find('#copy-json').text()).toContain('Copied');
+        expect(toast.success).toHaveBeenCalledWith('JSON copied');
+    });
+
+    it('says so when the browser refuses the clipboard', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        toast.success.mockClear();
+        wrapper = mountPage();
+        await loadPasted(wrapper, oldRecipe);
+        await convert(wrapper);
+
+        await wrapper.find('#copy-json').trigger('click');
+        await flushPromises();
+
+        expect(toast.danger).toHaveBeenCalledWith('Unable to copy the JSON');
+        expect(toast.success).not.toHaveBeenCalled();
     });
 
     it('downloads the JSON under the recipe file name', async () => {

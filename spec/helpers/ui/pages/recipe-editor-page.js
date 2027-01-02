@@ -115,6 +115,20 @@ export function createRecipeEditorPage(world, driver) {
             await driver.downloads(world.draftNamed(params.recipe), world.loadedFileOf(params.recipe));
         },
 
+        /** `recipe`: Copy puts the JSON shown on the clipboard, and the app says so. */
+        async checkCopies(...args) {
+            const params = parseDslArgs(args, { recipe: alias() });
+
+            await driver.copies(world.draftNamed(params.recipe));
+        },
+
+        /** With a browser that refuses the clipboard, Copy says that it failed. No parameters. */
+        async checkSaysCopyWasRefused(...args) {
+            parseDslArgs(args, {});
+
+            await driver.saysCopyWasRefused();
+        },
+
         /** recipes-service found nothing wrong. No parameters. */
         async checkFindsNoProblems(...args) {
             parseDslArgs(args, {});

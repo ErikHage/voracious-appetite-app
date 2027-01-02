@@ -138,7 +138,7 @@
             <fr-inline justify="space-between" wrap>
               <fr-text id="file-name" variant="body1" weight="bold">{{ fileName || 'Give the recipe a name to name its file' }}</fr-text>
               <fr-inline gap="small">
-                <fr-btn id="copy-json" :label="copied ? 'Copied' : 'Copy'" icon="mdi-content-copy" variant="tonal" @click="copyJson"/>
+                <fr-btn id="copy-json" label="Copy" icon="mdi-content-copy" variant="tonal" @click="copyJson"/>
                 <fr-btn id="download-json" label="Download" icon="mdi-download" variant="tonal" :disabled="!fileName" @click="downloadJson"/>
               </fr-inline>
             </fr-inline>
@@ -206,6 +206,7 @@ import {
   timeKinds,
   unitSuggestions,
 } from "@/utils/recipe-draft";
+import { copyText } from "@/utils/sharing";
 
 /** The draft kept from the last visit, or a new one when there is none or it can't be read. */
 function storedDraft() {
@@ -258,7 +259,6 @@ export default {
       result: null,
       checkError: '',
       checking: false,
-      copied: false,
       timeKinds,
       unitSuggestions,
       times: [
@@ -401,9 +401,7 @@ export default {
     },
 
     async copyJson() {
-      await navigator.clipboard.writeText(this.json);
-      this.copied = true;
-      setTimeout(() => { this.copied = false; }, 2000);
+      await copyText(this.json, { copied: 'JSON copied', failed: 'Unable to copy the JSON' });
     },
 
     downloadJson() {
