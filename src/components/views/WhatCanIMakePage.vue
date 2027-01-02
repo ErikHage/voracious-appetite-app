@@ -11,7 +11,7 @@
           empty-text="No ingredient matches"
       />
       <fr-text variant="body2" muted class="mt-2">
-        Choose what you have. Salt, black pepper and water never count as missing.
+        Choose what you have. Salt, black pepper, water and optional ingredients never count as missing.
       </fr-text>
       <template v-if="picks.length > 0 && recipes.length > 0">
         <fr-list v-if="ranked.length > 0" class="mt-4" aria-label="Recipes that use what you chose">

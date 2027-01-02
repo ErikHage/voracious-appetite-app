@@ -55,6 +55,14 @@ describe('rankRecipes', () => {
         expect(ranked([eggs], ['Eggs'])).toEqual([['Eggs', 1, 0]]);
     });
 
+    it('counts an optional ingredient when it is picked, but never as missing', () => {
+        const brownies = { ...recipe('Brownies', 'Cocoa', 'Eggs', 'Walnuts'), optionalIngredientNames: ['Walnuts'] };
+
+        expect(ranked([brownies], ['Cocoa', 'Eggs'])).toEqual([['Brownies', 2, 0]]);
+        expect(ranked([brownies], ['Walnuts'])).toEqual([['Brownies', 1, 2]]);
+        expect(ranked([brownies], ['Cocoa', 'Eggs', 'Walnuts'])).toEqual([['Brownies', 3, 0]]);
+    });
+
     it('matches names exactly', () => {
         const recipes = [recipe('Satay', 'Peanut Butter'), recipe('Toast', 'Butter'), recipe('Puffs', 'Unsalted Butter')];
 

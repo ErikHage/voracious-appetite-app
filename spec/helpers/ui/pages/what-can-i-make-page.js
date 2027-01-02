@@ -36,6 +36,15 @@ export function createWhatCanIMakePage(world, driver) {
             await picker.choose(names);
         },
 
+        /** `ingredients` (a name for them): chooses all that one recipe needs, but not its optional ones. */
+        async pickAllButOptional(...args) {
+            const params = parseDslArgs(args, { ingredients: alias() });
+            const names = driver.allButOptional();
+
+            world.nameIngredients(params.ingredients, names);
+            await picker.choose(names);
+        },
+
         /** The picker offers every ingredient but salt, black pepper and water, most used first. No parameters. */
         async checkOffersIngredientsMostUsedFirst(...args) {
             parseDslArgs(args, {});
@@ -53,7 +62,7 @@ export function createWhatCanIMakePage(world, driver) {
         /**
          * `ingredients`: the page lists every recipe that uses any of them,
          * each saying how many it uses and needs. Those that use the most come
-         * first, then those that need the fewest others.
+         * first, then those that need the fewest others. Optional ones aren't needed.
          */
         async checkRanksRecipesFor(...args) {
             const params = parseDslArgs(args, { ingredients: alias() });

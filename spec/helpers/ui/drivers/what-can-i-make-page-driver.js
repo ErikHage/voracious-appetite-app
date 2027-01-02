@@ -46,6 +46,14 @@ export function createWhatCanIMakePageDriver(page) {
                 .sort((a, b) => b.count - a.count || byName(a.value, b.value));
         },
 
+        /** All that one recipe needs, without the optional ingredients it has. */
+        allButOptional() {
+            const recipe = summaries.find(({ optionalIngredientNames }) => optionalIngredientNames.length > 0);
+
+            expectThat(recipe !== undefined, 'a recipe with an optional ingredient', 'none', 'choosing ingredients');
+            return neededBy(recipe).filter(name => !recipe.optionalIngredientNames.includes(name));
+        },
+
         /** Every recipe that uses one of `names`, the best first, each saying what it uses and needs. */
         async ranksRecipesFor(names) {
             const what = `listing what to make with ${names.join(', ')}`;
@@ -53,7 +61,9 @@ export function createWhatCanIMakePageDriver(page) {
                 .map(recipe => {
                     const needed = neededBy(recipe);
                     const uses = needed.filter(name => names.includes(name)).length;
-                    return { name: recipe.recipeName, uses, needs: needed.length - uses };
+                    const needs = needed.filter(name => !names.includes(name)
+                        && !recipe.optionalIngredientNames.includes(name)).length;
+                    return { name: recipe.recipeName, uses, needs };
                 })
                 .filter(({ uses }) => uses > 0)
                 .sort((a, b) => b.uses - a.uses || a.needs - b.needs || byName(a.name, b.name));

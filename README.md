@@ -29,6 +29,7 @@ The app is served at http://localhost:5175/apps/voracious-appetite/. Logs are wr
 
 Choose the ingredients you have, and it lists the recipes that use any of them. Those that use the most come first, then those that need the fewest others: "Uses 3 of 3, needs 4 more".
 
+- **An optional ingredient** counts when you choose it, but never as missing. It needs a recipes-service that sends `optionalIngredientNames`; with an older one it counts as missing.
 - **Salt, black pepper and water** never count as missing, so they can't be chosen. The names are in `src/utils/what-can-i-make.js`.
 - **Names match exactly.** `Butter` doesn't find peanut butter, and `Unsalted Butter` is a choice of its own.
 - **The choice lasts for the visit.** It is not a pantry that the app remembers.

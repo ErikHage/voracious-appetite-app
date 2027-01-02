@@ -15,6 +15,14 @@ test.describe('What can I make?', () => {
         await whatCanIMakePage.checkRanksRecipesFor('ingredients: picked');
     });
 
+    test('does not count an optional ingredient as missing', async ({ whatCanIMakePage }) => {
+        await whatCanIMakePage.open();
+
+        await whatCanIMakePage.pickAllButOptional('ingredients: needed');
+
+        await whatCanIMakePage.checkRanksRecipesFor('ingredients: needed');
+    });
+
     test('keeps the ingredients after opening a recipe and coming back', async ({ whatCanIMakePage, recipeDetailsPage }) => {
         await whatCanIMakePage.open('screen: phone');
         await whatCanIMakePage.pickMostUsed('ingredients: picked', 'count: 2');
