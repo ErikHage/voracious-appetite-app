@@ -13,6 +13,8 @@ Run these from Git Bash. `recipes-service` must be checked out next to this proj
 
 The app is served at http://localhost:5175/apps/voracious-appetite/. Logs are written to `.run/`.
 
+`npm run dev` starts the app alone. It uses the service on port 3000 too, never the live one.
+
 ## Dashboard
 
 **Surprise me** opens a random recipe, never the same one twice in a row. **Favourites** and **Recently viewed** (the last 8) are listed once there are some. Both are kept in the browser's `localStorage`, so they don't follow you to another device.
